@@ -15,8 +15,13 @@ import (
 
 func main() {
 	// Load environment variables file.
-	if err := godotenv.Load(); err != nil {
-		log.Println("Failed to load .env file")
+	// ENV_FILE chooses which file (e.g. .env.local for the local Supabase stack), defaulting to .env.
+	envFile := os.Getenv("ENV_FILE")
+	if envFile == "" {
+		envFile = ".env"
+	}
+	if err := godotenv.Load(envFile); err != nil {
+		log.Println("Failed to load", envFile, "file")
 	}
 
 	// Create connection pool to database.
