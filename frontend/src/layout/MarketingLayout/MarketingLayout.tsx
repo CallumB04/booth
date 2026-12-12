@@ -1,5 +1,5 @@
 import { Outlet } from "react-router-dom";
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 import Navbar from "../Navbar/Navbar";
 import Footer from "../Footer/Footer";
 
@@ -10,7 +10,7 @@ interface MarketingLayoutProps {
 // Shell for the public pages, the only place the top Navbar and Footer appear
 const MarketingLayout = ({ className }: MarketingLayoutProps) => {
     return (
-        <div className={twMerge("bg-background min-h-screen", className)}>
+        <div className={cn("bg-paper min-h-screen", className)}>
             <Navbar />
             <Outlet />
             <Footer />

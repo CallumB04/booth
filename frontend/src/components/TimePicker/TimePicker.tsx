@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 import { ClockIcon } from "lucide-react";
+import { INPUT_BASE } from "../Input/inputClasses";
 import InputLabel from "../Text/InputLabel";
 import Popout from "../Popout/Popout";
 import useClickOutside from "../../hooks/useClickOutside";
@@ -61,7 +62,7 @@ const TimePicker = ({
     };
 
     return (
-        <div className={twMerge("space-y-input-label", containerClassName)}>
+        <div className={cn("space-y-input-label", containerClassName)}>
             {label && <InputLabel text={label} />}
             <div ref={containerRef} className="relative w-full">
                 {/* Time picker element */}
@@ -69,23 +70,21 @@ const TimePicker = ({
                     type="button"
                     disabled={disabled}
                     onClick={() => setIsOpen((prev) => !prev)}
-                    className={twMerge(
-                        "input-default flex w-full cursor-pointer items-center gap-2.5 p-2 text-left tabular-nums disabled:cursor-not-allowed",
+                    className={cn(
+                        INPUT_BASE,
+                        "flex cursor-pointer items-center gap-2.5 text-left tabular-nums",
                         className
                     )}
                 >
                     <span
-                        className={twMerge(
-                            "min-w-0 flex-1 truncate font-sans",
-                            !currentValue && "text-text-disabled"
+                        className={cn(
+                            "min-w-0 flex-1 truncate",
+                            !currentValue && "text-fg-disabled"
                         )}
                     >
                         {currentValue || (placeholder ?? "Choose a time...")}
                     </span>
-                    <ClockIcon
-                        size={16}
-                        className="text-text-secondary shrink-0"
-                    />
+                    <ClockIcon size={16} className="text-fg-muted shrink-0" />
                 </button>
 
                 {/* Options menu */}
@@ -94,7 +93,7 @@ const TimePicker = ({
                         xPos="right"
                         yPos="bottom"
                         title={label}
-                        className={twMerge(
+                        className={cn(
                             "flex max-h-100 w-full flex-col overflow-y-auto",
                             menuClassName
                         )}
@@ -104,9 +103,9 @@ const TimePicker = ({
                                 key={time}
                                 type="button"
                                 onClick={() => handleSelect(time)}
-                                className={twMerge(
-                                    "text-text-secondary hover:bg-surface-hover hover:text-text-primary flex w-full cursor-pointer items-center px-3 py-2 text-left font-mono text-[12.5px] tabular-nums transition-colors",
-                                    time === currentValue && "text-text-primary"
+                                className={cn(
+                                    "text-fg-muted hover:bg-surface-hover hover:text-fg text-body flex w-full cursor-pointer items-center px-3 py-1.5 text-left tabular-nums transition-colors",
+                                    time === currentValue && "text-fg"
                                 )}
                             >
                                 {time}

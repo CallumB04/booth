@@ -1,16 +1,16 @@
 import type { ReactNode, Ref } from "react";
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 
 type PopoutXPosition = "left" | "right";
 type PopoutYPosition = "top" | "bottom";
 
-// Menu surface. It carries no padding of its own, so rows, hairlines and
-// anything else inside run the full width of the menu.
+// Menu surface, one of the few things allowed a shadow because it floats. It
+// carries no padding of its own, so rows and hairlines inside run full width.
 interface PopoutProps {
     className?: string;
     contentClassName?: string; // classes for content container when title is provided
     children: ReactNode;
-    xPos: PopoutXPosition;
+    xPos: PopoutXPosition; // which way the menu extends from its anchor
     yPos: PopoutYPosition;
     ref?: Ref<HTMLDivElement>;
     title?: string;
@@ -27,8 +27,8 @@ const Popout = ({
 }: PopoutProps) => {
     return (
         <div
-            className={twMerge(
-                "bg-surface-raised border-popup-border absolute z-90 w-max min-w-30 overflow-hidden rounded-[9px] border shadow-xl",
+            className={cn(
+                "bg-float-bg border-float-border rounded-card shadow-float float-enter absolute z-(--z-popout) w-max min-w-30 overflow-hidden border",
                 xPos === "left" && "right-0",
                 xPos === "right" && "left-0",
                 yPos === "top" && "bottom-full mb-1.5",
@@ -38,13 +38,13 @@ const Popout = ({
             ref={ref}
         >
             {title && (
-                <p className="border-b-layout-border text-text-disabled w-full border-b px-3 py-2.5 font-mono text-[9.5px] tracking-[0.11em] uppercase">
+                <p className="text-fg-faint text-meta w-full px-3 pt-2.5 pb-1 lowercase">
                     {title}
                 </p>
             )}
             {title ? (
                 <div
-                    className={twMerge(
+                    className={cn(
                         "flex min-h-0 flex-1 flex-col",
                         contentClassName
                     )}

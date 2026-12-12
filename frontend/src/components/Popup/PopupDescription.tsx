@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 
 interface PopupDescriptionProps {
     className?: string;
@@ -14,8 +14,8 @@ const PopupDescription = ({
 }: PopupDescriptionProps) => {
     return (
         <p
-            className={twMerge(
-                "text-text-tertiary text-[13px] leading-relaxed",
+            className={cn(
+                "text-fg-muted text-small",
                 !capitalize && "lowercase",
                 className
             )}

@@ -1,20 +1,28 @@
+# Runs the API and the web app against the LOCAL Supabase stack.
+#
+#   npm install && npm run setup   # once: starts local Supabase, writes the .env.local files
+#   docker compose up              # API on :8080, app on :5173
+#
+# Both services use the host network so they reach the Supabase stack on
+# 127.0.0.1 exactly as the browser does. That matters for auth: the API checks
+# each token's issuer against SUPABASE_URL, which must be the same address the
+# browser signed in at.
 services:
     backend:
         build:
             context: ./backend
             dockerfile: Dockerfile
-        ports:
-            - "8080:8080"
+        network_mode: host
         env_file:
-            - ./backend/.env
+            - ./backend/.env.local
 
     frontend:
         build:
             context: ./frontend
             dockerfile: Dockerfile
-        ports:
-            - "5173:5173"
+        network_mode: host
         volumes:
+            # Live reload; Vite reads frontend/.env.local from this mount.
             - ./frontend:/app
             - /app/node_modules
         environment:

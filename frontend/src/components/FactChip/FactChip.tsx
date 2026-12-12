@@ -1,26 +1,22 @@
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 
 interface FactChipProps {
     className?: string;
-    label: string; // the mono key
+    label: string;
     value: string;
 }
 
-// Inline key/value pill, used under an agent summary
+// Inline key/value pair, e.g. "via slack"
 const FactChip = ({ className, label, value }: FactChipProps) => {
     return (
         <div
-            className={twMerge(
-                "border-surface-border flex h-6.25 w-max items-center gap-2 rounded-md border px-2.5",
+            className={cn(
+                "border-hairline rounded-control text-meta flex h-6 w-max items-center gap-1.5 border px-2 lowercase",
                 className
             )}
         >
-            <span className="text-text-disabled font-mono text-[10px] lowercase">
-                {label}
-            </span>
-            <span className="text-text-secondary font-mono text-[10px] lowercase">
-                {value}
-            </span>
+            <span className="text-fg-faint">{label}</span>
+            <span className="text-fg-muted">{value}</span>
         </div>
     );
 };

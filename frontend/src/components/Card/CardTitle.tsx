@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 
 interface CardTitleProps {
     className?: string;
@@ -8,14 +8,11 @@ interface CardTitleProps {
 
 const CardTitle = ({ className, children }: CardTitleProps) => {
     return (
-        <h2
-            className={twMerge(
-                "text-text-primary text-[14px] font-normal lowercase",
-                className
-            )}
+        <h3
+            className={cn("text-fg text-body font-medium lowercase", className)}
         >
             {children}
-        </h2>
+        </h3>
     );
 };
 

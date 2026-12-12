@@ -1,6 +1,5 @@
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 import type { TicketPriority } from "../../api/tickets";
-import { useMemo } from "react";
 
 interface PriorityFlagProps {
     className?: string;
@@ -8,32 +7,34 @@ interface PriorityFlagProps {
     size?: number;
 }
 
-// Shorthand for priority wherever a tag is too heavy
+// Written out in full, tailwind only picks up literal class names. Medium is
+// neutral on purpose: amber means "needs a human" and nothing else.
+const COLOR_CLASSES: Record<TicketPriority, string> = {
+    low: "text-fg-faint",
+    medium: "text-fg-muted",
+    high: "text-danger",
+};
+
+// Shorthand for priority wherever a tag is too heavy. Low is an outline, medium
+// and high are filled, so the three are told apart without relying on colour.
 const PriorityFlag = ({
     className,
     priority,
     size = 11,
 }: PriorityFlagProps) => {
-    const colorClass = useMemo(() => {
-        switch (priority) {
-            case "low":
-                return "text-ticket-priority-low";
-            case "medium":
-                return "text-ticket-priority-medium";
-            case "high":
-                return "text-ticket-priority-high";
-        }
-    }, [priority]);
-
     return (
         <svg
             width={size}
             height={size}
             viewBox="0 0 24 24"
-            fill="currentColor"
-            className={twMerge("shrink-0", colorClass, className)}
+            fill={priority === "low" ? "none" : "currentColor"}
+            stroke="currentColor"
+            strokeWidth={2.5}
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className={cn("shrink-0", COLOR_CLASSES[priority], className)}
         >
-            <path d="M4 20V4l8 5 8-5v16l-8-5z" />
+            <path d="M5 19V5l7 4.5L19 5v14l-7-4.5z" />
         </svg>
     );
 };

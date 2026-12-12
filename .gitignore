@@ -46,3 +46,7 @@ dist-ssr
 *.sw?
 
 tmp
+# Supabase local stack
+supabase/.branches
+supabase/.temp
+supabase/signing_key.json

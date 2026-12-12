@@ -1,124 +1,98 @@
-import { SparklesIcon } from "lucide-react";
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../../util/cn";
+import AskCard, { AskMark } from "../../../components/AskCard/AskCard";
 import Button from "../../../components/Button/Button";
+import SpecCard from "../../../components/SpecCard/SpecCard";
+import TranslateStage from "../../../components/TranslateStage/TranslateStage";
+import HomePageStartButton from "./HomePageStartButton";
+import { HOME_BUTTON_SIZE } from "./homeButton";
 
 interface HomePageHeroProps {
     className?: string;
 }
 
+// The headline, then the page's one piece of motion: an ask on paper turning
+// into two specs on ink. Everything is laid out from the first paint, so the
+// stage plays without moving anything around it.
 const HomePageHero = ({ className }: HomePageHeroProps) => {
     return (
-        <div
-            className={twMerge(
-                "relative grid grid-cols-1 items-center gap-12 pt-20 pb-16 lg:grid-cols-[1fr_minmax(0,440px)] lg:pt-24 lg:pb-20",
-                className
-            )}
-        >
-            {/* Left column — text content */}
-            <div className="space-y-6">
-                <span className="border-layout-border bg-surface text-text-secondary inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-xs">
-                    <span className="text-highlight">◆</span>
-                    beta
-                </span>
-                <h1 className="text-text-primary text-4xl font-medium text-balance sm:text-5xl lg:text-6xl">
-                    the AI-powered ticket system for cross-functional teams.
-                </h1>
-                <p className="text-text-secondary max-w-2xl text-lg">
-                    organisations with cross-functional teams are always asking
-                    engineers for things in their own way. booth translates
-                    these non-technical requests into technical solutions -
-                    creating structured tickets, and assigning them to the
-                    correct people.
-                </p>
-                <span className="flex flex-wrap items-center gap-3 pt-2">
-                    <Button variant="primary" className="h-14 px-7 text-sm">
-                        Start for free
-                    </Button>
-                    <a href="#pricing">
-                        <Button
-                            variant="secondary"
-                            className="h-14 px-7 text-sm"
-                        >
-                            See pricing
-                        </Button>
-                    </a>
-                </span>
-                <p className="text-text-tertiary font-mono text-xs">
-                    free for the first 10 users · no credit card needed
-                </p>
-            </div>
+        <section className={cn("pt-topbar", className)}>
+            <div className="mx-auto w-full max-w-6xl px-5 pt-14 pb-20 sm:px-8 sm:pt-20 lg:pt-28 lg:pb-28">
+                <div className="grid grid-cols-1 lg:grid-cols-12">
+                    <h1 className="text-h2 sm:text-h1 lg:text-display xl:text-display-lg type-display lg:col-span-9">
+                        the AI-powered ticket system for cross-functional teams.
+                    </h1>
 
-            {/* Right column — demo card (desktop only) */}
-            <div className="hidden lg:block">
-                <div className="border-layout-border bg-surface flex flex-col overflow-hidden rounded-lg border shadow-xl">
-                    {/* Window-chrome style header */}
-                    <div className="border-b-layout-border bg-surface-muted flex items-center justify-between gap-2 border-b px-4 py-2.5">
-                        <div className="flex items-center gap-2">
-                            <span className="bg-highlight size-1.5 rounded-full" />
-                            <span className="text-text-secondary font-mono text-[10px] tracking-widest uppercase">
-                                new request
-                            </span>
-                        </div>
-                    </div>
+                    <div className="mt-7 lg:col-span-7 lg:mt-9">
+                        <p className="text-fg-muted text-lead max-w-[58ch] text-pretty">
+                            organisations with cross-functional teams are always
+                            asking engineers for things in their own way. booth
+                            translates these non-technical requests into
+                            technical solutions - creating structured tickets,
+                            and assigning them to the correct people.
+                        </p>
 
-                    {/* INPUT section — chat-bubble style */}
-                    <div className="flex flex-col gap-2.5 px-5 py-4">
-                        <div className="text-text-disabled font-mono text-[10px] tracking-widest uppercase">
-                            input
+                        <div className="mt-8 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+                            <HomePageStartButton className="w-full sm:w-max" />
+                            <a
+                                href="#demo"
+                                className="rounded-control block w-full sm:w-max"
+                            >
+                                <Button
+                                    variant="secondary"
+                                    tabIndex={-1}
+                                    className={cn(HOME_BUTTON_SIZE, "w-full")}
+                                >
+                                    see how it works
+                                </Button>
+                            </a>
                         </div>
-                        <div className="flex items-start gap-2.5">
-                            <div className="bg-highlight/15 text-highlight border-highlight/20 flex size-7 shrink-0 items-center justify-center rounded-full border text-[10px] font-medium">
-                                CB
-                            </div>
-                            <div className="bg-surface-muted text-text-primary flex-1 rounded-md rounded-tl-none px-3 py-2 text-[13px] leading-relaxed">
-                                the dashboard is broken on mobile and the export
-                                is slow with big datasets
-                            </div>
-                        </div>
-                    </div>
 
-                    {/* AI processing indicator — sits in the middle as a clear connector */}
-                    <div className="border-y-layout-border bg-background relative flex items-center justify-center gap-2 border-y py-2.5">
-                        <SparklesIcon
-                            size={11}
-                            className="text-highlight animate-pulse"
-                        />
-                        <span className="text-text-secondary font-mono text-[10px] tracking-widest uppercase">
-                            Smart Inbox · 2 tickets created
-                        </span>
-                    </div>
-
-                    {/* OUTPUT section — structured tickets with different categories */}
-                    <div className="flex flex-col gap-2 px-5 py-4">
-                        <div className="text-text-disabled font-mono text-[10px] tracking-widest uppercase">
-                            output
-                        </div>
-                        <div className="border-layout-border bg-background hover:border-highlight/40 flex items-center gap-2.5 rounded-md border px-3 py-2 transition-colors">
-                            <span className="bg-danger/15 text-danger rounded px-1.5 py-0.5 font-mono text-[9px] tracking-wider uppercase">
-                                bug
-                            </span>
-                            <span className="text-text-primary flex-1 truncate text-[12px]">
-                                mobile dashboard layout broken
-                            </span>
-                            <span className="text-text-tertiary font-mono text-[10px]">
-                                @callum
-                            </span>
-                        </div>
-                        <div className="border-layout-border bg-background hover:border-highlight/40 flex items-center gap-2.5 rounded-md border px-3 py-2 transition-colors">
-                            <span className="bg-highlight/15 text-highlight rounded px-1.5 py-0.5 font-mono text-[9px] tracking-wider uppercase">
-                                perf
-                            </span>
-                            <span className="text-text-primary flex-1 truncate text-[12px]">
-                                slow export on large datasets
-                            </span>
-                            <span className="text-text-tertiary font-mono text-[10px]">
-                                @kacper
-                            </span>
-                        </div>
+                        <p className="text-fg-muted text-small mt-4">
+                            free for the first 10 users, no card needed
+                        </p>
                     </div>
                 </div>
+
+                <TranslateStage
+                    className="mt-16 lg:mt-24"
+                    ask={
+                        <AskCard
+                            author="callum"
+                            source="slack"
+                            time="2m ago"
+                            className="h-full justify-between gap-10 p-6 lg:p-7"
+                        >
+                            <span className="text-h4 sm:text-h3 block leading-[1.3] tracking-tight text-balance">
+                                the dashboard is{" "}
+                                <AskMark step={0}>broken on mobile</AskMark> and
+                                the <AskMark step={1}>export is slow</AskMark>{" "}
+                                with <AskMark step={2}>big datasets</AskMark>
+                            </span>
+                        </AskCard>
+                    }
+                    specs={[
+                        <SpecCard
+                            id="ACM-104"
+                            title="fix dashboard layout on mobile"
+                            type="bug"
+                            priority="high"
+                            owner="@callum"
+                            status="draft"
+                            confidence={0.92}
+                        />,
+                        <SpecCard
+                            id="ACM-105"
+                            title="investigate export performance on large datasets"
+                            type="perf"
+                            priority="medium"
+                            owner="@kacper"
+                            status="draft"
+                            confidence={0.88}
+                        />,
+                    ]}
+                />
             </div>
-        </div>
+        </section>
     );
 };
 

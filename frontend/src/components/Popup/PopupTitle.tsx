@@ -1,17 +1,24 @@
 import type { ReactNode } from "react";
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 
 interface PopupTitleProps {
     className?: string;
+    id?: string;
     capitalize?: boolean;
     children: ReactNode;
 }
 
-const PopupTitle = ({ className, capitalize, children }: PopupTitleProps) => {
+const PopupTitle = ({
+    className,
+    id,
+    capitalize,
+    children,
+}: PopupTitleProps) => {
     return (
         <h2
-            className={twMerge(
-                "text-text-primary text-[15.5px] font-semibold tracking-[-0.01em]",
+            id={id}
+            className={cn(
+                "text-fg text-lead font-medium",
                 !capitalize && "lowercase",
                 className
             )}

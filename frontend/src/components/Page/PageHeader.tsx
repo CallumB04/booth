@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 
 interface PageHeaderProps {
     className?: string;
@@ -8,12 +8,7 @@ interface PageHeaderProps {
 
 const PageHeader = ({ className, children }: PageHeaderProps) => {
     return (
-        <h1
-            className={twMerge(
-                "text-text-display text-[27px] leading-tight font-normal tracking-[-0.025em] lowercase",
-                className
-            )}
-        >
+        <h1 className={cn("text-fg text-h3 type-heading lowercase", className)}>
             {children}
         </h1>
     );

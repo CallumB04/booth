@@ -1,4 +1,4 @@
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 
 type DividerDirection = "horizontal" | "vertical";
 
@@ -10,8 +10,8 @@ interface DividerProps {
 const Divider = ({ className, direction = "horizontal" }: DividerProps) => {
     return (
         <div
-            className={twMerge(
-                "bg-layout-border",
+            className={cn(
+                "bg-hairline",
                 direction === "horizontal" && "h-px w-full",
                 direction === "vertical" && "h-5 w-px",
                 className

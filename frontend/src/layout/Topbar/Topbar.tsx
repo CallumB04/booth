@@ -1,17 +1,19 @@
 import { useRef, useState } from "react";
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 import { useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
     BellIcon,
+    MenuIcon,
     MoonIcon,
     SearchIcon,
     SunIcon,
-    TextAlignJustifyIcon,
     XIcon,
 } from "lucide-react";
-import Breadcrumb from "../../components/Breadcrumb/Breadcrumb";
-import Divider from "../../components/Divider/Divider";
+import Breadcrumb, {
+    type BreadcrumbItem,
+} from "../../components/Breadcrumb/Breadcrumb";
+import KeyHint from "../../components/KeyHint/KeyHint";
 import UserAvatar from "../../components/UserAvatar/UserAvatar";
 import NotificationsPopout from "../Popouts/NotificationsPopout";
 import UserProfilePopout from "../Popouts/UserProfilePopout";
@@ -20,20 +22,33 @@ import { useTheme } from "../../contexts/ThemeContext";
 import { useUser } from "../../contexts/UserContext";
 import useClickOutside from "../../hooks/useClickOutside";
 import { fetchNotifications } from "../../api/notifications";
-import { getBreadcrumb } from "../../constants/navigation";
+import { NAV_LINKS, getBreadcrumb } from "../../constants/navigation";
 
 interface TopbarProps {
     className?: string;
+    leaf?: string; // replaces the last breadcrumb item, e.g. a request's title
     openSearch?: () => void;
 }
 
-const Topbar = ({ className, openSearch }: TopbarProps) => {
+const ICON_BUTTON =
+    "text-fg-muted hover:bg-surface-hover hover:text-fg rounded-control relative flex size-8 shrink-0 cursor-pointer items-center justify-center max-sm:size-10 transition-colors duration-(--dur-instant)";
+
+const Topbar = ({ className, leaf, openSearch }: TopbarProps) => {
     const location = useLocation();
     const { user, userProfile } = useUser();
     const { theme, toggleTheme } = useTheme();
     const { isMobileSidebarOpen, toggleMobileSidebar } = useSidebar();
 
-    const [crumbRoot, crumbLeaf] = getBreadcrumb(location.pathname);
+    const crumbs = getBreadcrumb(location.pathname);
+    // a leaf is the name of the thing under the last section, added after it
+    const trail = leaf ? [...crumbs, leaf] : crumbs;
+    // anything above the current page that is a place in the rail links there
+    const items: BreadcrumbItem[] = trail.map((label, index) => {
+        const link = NAV_LINKS.find((l) => l.label === label);
+        return index < trail.length - 1 && link
+            ? { label, to: link.to }
+            : label;
+    });
 
     // User Profile Popout
     const [profilePopoutOpen, setProfilePopoutOpen] = useState<boolean>(false);
@@ -43,6 +58,10 @@ const Topbar = ({ className, openSearch }: TopbarProps) => {
     // Notifications Popout
     const [notificationsPopoutOpen, setNotificationsPopoutOpen] =
         useState<boolean>(false);
+    // The popout closes itself on any press outside it, the bell included.
+    // Remembering whether it was open when the press began lets the bell
+    // close it, rather than close and at once reopen it.
+    const bellPressedWhileOpen = useRef<boolean>(false);
 
     // Load notifications on component mount
     const {
@@ -62,71 +81,99 @@ const Topbar = ({ className, openSearch }: TopbarProps) => {
 
     return (
         <header
-            className={twMerge(
-                "border-b-layout-border bg-surface h-topbar-height flex shrink-0 items-center justify-between gap-4 border-b px-4 sm:px-5",
+            className={cn(
+                "border-b-hairline bg-surface h-topbar flex shrink-0 items-center justify-between gap-4 border-b px-4 sm:px-5",
                 className
             )}
         >
-            <div className="flex min-w-0 items-center gap-1.5">
-                {/* Hamburger Icon - Only visible on mobile - Opens Sidebar */}
+            <div className="flex min-w-0 items-center gap-2">
+                {/* Opens the rail, only on small screens */}
                 <button
                     type="button"
+                    aria-label={
+                        isMobileSidebarOpen ? "close menu" : "open menu"
+                    }
+                    aria-expanded={isMobileSidebarOpen}
                     onClick={toggleMobileSidebar}
-                    className="text-text-secondary hover:bg-surface-hover hover:text-text-primary -ml-1.5 flex size-8.5 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors lg:hidden"
+                    className={cn(ICON_BUTTON, "-ml-1.5 lg:hidden")}
                 >
                     {isMobileSidebarOpen ? (
-                        <XIcon size={19} />
+                        <XIcon size={18} strokeWidth={1.75} />
                     ) : (
-                        <TextAlignJustifyIcon size={19} />
+                        <MenuIcon size={18} strokeWidth={1.75} />
                     )}
                 </button>
+
                 {/* Where you are */}
-                <Breadcrumb root={crumbRoot} leaf={crumbLeaf} />
+                <Breadcrumb items={items} />
             </div>
 
             {/* Everything you can act on sits together on the right */}
-            <div className="flex shrink-0 items-center gap-3">
-                {/* Site search */}
+            <div className="flex shrink-0 items-center gap-2 max-sm:gap-0.5">
+                {/* Command palette */}
                 <button
                     type="button"
                     onClick={openSearch}
-                    className="border-input-border bg-background hover:border-input-border-hover hidden h-8.5 cursor-pointer items-center gap-2.5 rounded-[7px] border pr-2.5 pl-3 transition-colors sm:flex sm:w-56"
+                    className="border-hairline bg-surface-sunken text-fg-muted hover:border-hairline-strong rounded-control text-small mr-1 hidden h-8 w-56 cursor-pointer items-center gap-2 border pr-1.5 pl-2.5 transition-colors duration-(--dur-instant) sm:flex"
                 >
-                    <SearchIcon
-                        size={14}
-                        className="text-text-disabled shrink-0"
-                    />
-                    <span className="text-text-disabled flex-1 truncate text-left font-mono text-[11px] lowercase">
-                        search
-                    </span>
+                    <SearchIcon size={14} className="shrink-0" />
+                    <span className="flex-1 truncate text-left">search</span>
+                    <KeyHint keys={["mod", "k"]} className="*:bg-surface" />
                 </button>
-
-                <Divider direction="vertical" className="hidden sm:block" />
-
-                {/* Light/Dark mode Icon */}
                 <button
                     type="button"
+                    aria-label="search"
+                    onClick={openSearch}
+                    className={cn(ICON_BUTTON, "sm:hidden")}
+                >
+                    <SearchIcon size={16} strokeWidth={1.75} />
+                </button>
+
+                {/* Light / dark */}
+                <button
+                    type="button"
+                    aria-label={
+                        theme === "light"
+                            ? "switch to dark theme"
+                            : "switch to light theme"
+                    }
                     onClick={toggleTheme}
-                    className="text-text-secondary hover:bg-surface-hover hover:text-text-primary flex size-8.5 cursor-pointer items-center justify-center rounded-lg transition-colors"
+                    className={ICON_BUTTON}
                 >
                     {theme === "light" ? (
-                        <SunIcon size={18} />
+                        <SunIcon size={16} strokeWidth={1.75} />
                     ) : (
-                        <MoonIcon size={18} />
+                        <MoonIcon size={16} strokeWidth={1.75} />
                     )}
                 </button>
 
-                {/* Notifications Icon - With Popout menu */}
+                {/* Notifications, with popout menu */}
                 <div className="relative">
                     <button
                         type="button"
-                        onClick={() => setNotificationsPopoutOpen(true)}
-                        className="text-text-secondary hover:bg-surface-hover hover:text-text-primary relative flex size-8.5 cursor-pointer items-center justify-center rounded-lg transition-colors"
+                        aria-label={
+                            hasUnread
+                                ? "notifications, some unread"
+                                : "notifications"
+                        }
+                        aria-haspopup="dialog"
+                        aria-expanded={notificationsPopoutOpen}
+                        onMouseDown={() => {
+                            bellPressedWhileOpen.current =
+                                notificationsPopoutOpen;
+                        }}
+                        onClick={() => {
+                            setNotificationsPopoutOpen(
+                                !bellPressedWhileOpen.current
+                            );
+                            bellPressedWhileOpen.current = false;
+                        }}
+                        className={ICON_BUTTON}
                     >
-                        <BellIcon size={18} />
-                        {/* Unread notifications marker */}
+                        <BellIcon size={16} strokeWidth={1.75} />
+                        {/* Unread marker. Amber: it is something waiting on you. */}
                         {hasUnread && (
-                            <span className="bg-highlight ring-surface absolute top-1.5 right-1.5 size-1.5 rounded-full ring-2" />
+                            <span className="bg-attention ring-surface rounded-pill absolute top-1.5 right-1.5 size-1.5 ring-2" />
                         )}
                     </button>
                     {notificationsPopoutOpen && (
@@ -141,7 +188,7 @@ const Topbar = ({ className, openSearch }: TopbarProps) => {
                     )}
                 </div>
 
-                {/* User Profile Icon - With Popout menu */}
+                {/* Account, with popout menu */}
                 <div
                     className="relative flex items-center"
                     ref={profilePopoutRef}
@@ -149,6 +196,7 @@ const Topbar = ({ className, openSearch }: TopbarProps) => {
                     <UserAvatar
                         profile={userProfile}
                         size="lg"
+                        className="max-sm:ml-1 max-sm:size-9"
                         onClick={() => setProfilePopoutOpen((prev) => !prev)}
                     />
                     {profilePopoutOpen && (

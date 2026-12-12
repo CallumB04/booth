@@ -1,4 +1,4 @@
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 import type { Team } from "../../api/teams";
 import { customAppColorToTeamIconClasses } from "../../util/teams";
 
@@ -13,9 +13,9 @@ interface TeamIconProps {
 const getSizeClasses = (size: TeamIconSize) => {
     switch (size) {
         case "default":
-            return "size-9 rounded-lg text-[11px]";
+            return "size-8 rounded-control text-meta";
         case "lg":
-            return "size-10 rounded-lg text-[12.5px]";
+            return "size-10 rounded-control text-small";
     }
 };
 
@@ -23,8 +23,8 @@ const getSizeClasses = (size: TeamIconSize) => {
 const TeamIcon = ({ className, team, size = "default" }: TeamIconProps) => {
     return (
         <span
-            className={twMerge(
-                "flex shrink-0 items-center justify-center border font-mono uppercase select-none",
+            className={cn(
+                "flex shrink-0 items-center justify-center border font-medium lowercase select-none",
                 getSizeClasses(size),
                 customAppColorToTeamIconClasses(team.color),
                 className

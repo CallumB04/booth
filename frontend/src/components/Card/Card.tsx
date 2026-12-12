@@ -1,9 +1,9 @@
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 import CardTitle from "./CardTitle";
 import CardDescription from "./CardDescription";
 import type { ReactNode } from "react";
 
-type CardVariant = "default" | "muted" | "highlight" | "border" | "dashed";
+type CardVariant = "default" | "muted" | "tonal" | "border" | "dashed";
 type CardSize = "default" | "sm" | "xs";
 
 interface CardProps {
@@ -16,17 +16,14 @@ interface CardProps {
     onClick?: () => void;
 }
 
-const getPaddingFromSize = (size: CardSize) => {
-    switch (size) {
-        case "default":
-            return "p-4.5";
-        case "sm":
-            return "p-3.5";
-        case "xs":
-            return "p-2.5";
-    }
+const PADDING: Record<CardSize, string> = {
+    default: "p-5",
+    sm: "p-4",
+    xs: "p-3",
 };
 
+// A bordered surface. Cards never carry a shadow, only floating layers do.
+// Note the default width is the content's, pass w-full for list cards.
 const Card = ({
     className,
     children,
@@ -36,23 +33,22 @@ const Card = ({
     description,
     onClick,
 }: CardProps) => {
-    return (
-        <div
-            className={twMerge(
-                "border-surface-border flex w-max flex-col gap-3 rounded-[10px] border transition-colors",
-                getPaddingFromSize(size),
-                variant === "default" && "bg-surface",
-                variant === "muted" && "bg-surface-muted",
-                // Anything the agent produced, or a note that needs marking out
-                variant === "highlight" && "border-highlight/18 bg-highlight/5",
-                variant === "border" && "bg-transparent",
-                variant === "dashed" && "bg-surface border-dashed",
-                onClick && "hover:border-surface-border-hover cursor-pointer",
-                className
-            )}
-            onClick={onClick}
-        >
-            {/* Card Header */}
+    const classes = cn(
+        "border-hairline rounded-card flex w-max flex-col gap-3 border text-left transition-colors duration-(--dur-instant)",
+        PADDING[size],
+        variant === "default" && "bg-surface",
+        variant === "muted" && "bg-surface-sunken",
+        // Anything booth produced, or a note that needs marking out
+        variant === "tonal" && "border-mint-strong bg-mint",
+        variant === "border" && "bg-transparent",
+        variant === "dashed" &&
+            "border-hairline-strong bg-transparent border-dashed",
+        onClick && "hover:border-hairline-strong cursor-pointer",
+        className
+    );
+
+    const contents = (
+        <>
             {(title || description) && (
                 <div className="space-y-1">
                     {title && <CardTitle>{title}</CardTitle>}
@@ -62,8 +58,19 @@ const Card = ({
                 </div>
             )}
             {children}
-        </div>
+        </>
     );
+
+    // Clickable cards are real buttons so they can be reached by keyboard
+    if (onClick) {
+        return (
+            <button type="button" className={classes} onClick={onClick}>
+                {contents}
+            </button>
+        );
+    }
+
+    return <div className={classes}>{contents}</div>;
 };
 
 export default Card;

@@ -1,30 +1,25 @@
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 
 interface LoadingSpinnerProps {
     className?: string;
-    variant: "bg" | "surface" | "btn-disabled"; // determines spinner and center colors
+    variant: "bg" | "surface" | "btn-disabled"; // what it sits on, and so its size
 }
 
+// A ring that spins. Prefer a Skeleton for anything that has a shape to hold,
+// this is for buttons and the rare full-page wait.
 const LoadingSpinner = ({ className, variant }: LoadingSpinnerProps) => {
     return (
-        <div
-            className={twMerge(
-                "animate-spin rounded-full bg-conic from-transparent",
+        <span
+            role="status"
+            aria-label="loading"
+            className={cn(
+                "rounded-pill block shrink-0 animate-spin border-2 border-current border-t-transparent",
                 variant === "btn-disabled"
-                    ? "to-btn-primary-disabled-text size-4 p-px"
-                    : "to-highlight-bright size-7 p-0.5",
+                    ? "text-fg-disabled size-3.5"
+                    : "text-brand size-6",
                 className
             )}
-        >
-            <div
-                className={twMerge(
-                    "size-full rounded-full",
-                    variant === "bg" && "bg-background",
-                    variant === "surface" && "bg-surface",
-                    variant === "btn-disabled" && "bg-btn-primary-disabled"
-                )}
-            ></div>
-        </div>
+        />
     );
 };
 

@@ -4,7 +4,7 @@ interface OrganisationDropdownIconProps {
 
 const OrganisationDropdownIcon = ({ name }: OrganisationDropdownIconProps) => {
     return (
-        <span className="bg-highlight/14 text-highlight-soft flex size-6.5 shrink-0 items-center justify-center rounded-md font-mono text-[11px] uppercase select-none">
+        <span className="bg-mint text-forest-text rounded-control text-small flex size-7 shrink-0 items-center justify-center font-medium lowercase select-none">
             {name.trim()[0] ?? "?"}
         </span>
     );

@@ -1,3 +1,5 @@
+// A context file exports its provider and its hook together on purpose
+/* eslint-disable react-refresh/only-export-components */
 import {
     createContext,
     useCallback,
@@ -6,7 +8,6 @@ import {
     useState,
     type ReactNode,
 } from "react";
-import useWindowBounds from "../hooks/useWindowBounds";
 
 type SidebarContextType = {
     isMobileSidebarOpen: boolean;
@@ -35,12 +36,13 @@ export const useSidebar = () => {
 const SidebarProvider = ({ children }: { children: ReactNode }) => {
     const [mobileSidebarOpen, setMobileSidebarOpen] = useState<boolean>(false);
     const [mountCount, setMountCount] = useState<number>(0);
-    const { width } = useWindowBounds();
-
     // Close mobile sidebar if page width updates
     useEffect(() => {
-        setMobileSidebarOpen(false);
-    }, [width]);
+        const close = () => setMobileSidebarOpen(false);
+
+        window.addEventListener("resize", close);
+        return () => window.removeEventListener("resize", close);
+    }, []);
 
     const registerSidebar = useCallback(() => {
         setMountCount((prev) => prev + 1);

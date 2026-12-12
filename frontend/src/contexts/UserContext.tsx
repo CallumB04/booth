@@ -1,3 +1,5 @@
+// A context file exports its provider and its hook together on purpose
+/* eslint-disable react-refresh/only-export-components */
 import {
     createContext,
     useCallback,
@@ -13,6 +15,7 @@ import { fetchUserProfile, type UserProfile } from "../api/profiles";
 import { useQuery } from "@tanstack/react-query";
 import { usePopup } from "./PopupContext";
 import UserProfileSetupPopup from "../layout/Popups/UserProfileSetupPopup";
+import AppShellSkeleton from "../layout/AppShellSkeleton/AppShellSkeleton";
 
 type UserContextType = {
     sessionLoading: boolean;
@@ -99,6 +102,9 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         if (userProfile && userProfile.first_name === "") {
             pushPopup(<UserProfileSetupPopup closePopup={popPopup} />, true);
         }
+        // the popup functions are new on every render, listing them would
+        // push the popup again each time
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [userProfile]);
 
     // Logs out user and refreshes session
@@ -132,7 +138,8 @@ export const RequireUser = () => {
     const { user, sessionLoading } = useUser();
 
     if (sessionLoading) {
-        return <h1>Loading...</h1>;
+        // the shape of a page, not a spinner and not the word "loading"
+        return <AppShellSkeleton />;
     }
 
     if (!user) {

@@ -1,6 +1,5 @@
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 import type { TicketPriority } from "../../api/tickets";
-import { useMemo } from "react";
 import PriorityFlag from "./PriorityFlag";
 
 interface PriorityTagProps {
@@ -8,29 +7,24 @@ interface PriorityTagProps {
     priority: TicketPriority;
 }
 
-const PriorityTag = ({ className, priority }: PriorityTagProps) => {
-    const colorClasses = useMemo(() => {
-        switch (priority) {
-            case "low":
-                return "border-ticket-priority-low/32 text-ticket-priority-low";
-            case "medium":
-                return "border-ticket-priority-medium/30 text-ticket-priority-medium";
-            case "high":
-                return "border-ticket-priority-high/26 text-ticket-priority-high";
-        }
-    }, [priority]);
+const TEXT_CLASSES: Record<TicketPriority, string> = {
+    low: "text-fg-faint",
+    medium: "text-fg-muted",
+    high: "text-danger-text",
+};
 
+const PriorityTag = ({ className, priority }: PriorityTagProps) => {
     return (
-        <div
-            className={twMerge(
-                "flex h-6 w-max items-center gap-1.5 rounded-[5px] border px-2.5 font-mono text-[10px] lowercase",
-                colorClasses,
+        <span
+            className={cn(
+                "border-hairline rounded-control text-small flex h-6 w-max items-center gap-1.5 border px-2 lowercase",
+                TEXT_CLASSES[priority],
                 className
             )}
         >
             <PriorityFlag priority={priority} size={10} />
             {priority}
-        </div>
+        </span>
     );
 };
 

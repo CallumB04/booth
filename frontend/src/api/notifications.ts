@@ -3,7 +3,16 @@
 import { api } from ".";
 import { asArray } from "../util/api";
 
-export type NotificationType = "welcome" | "org-invite"; // TODO: add more types
+// The types booth knows how to draw. The API may send others as it grows;
+// those arrive as plain strings and are shown with a neutral icon.
+export type KnownNotificationType =
+    | "welcome"
+    | "org-invite"
+    | "ticket-needs-review"
+    | "ticket-sent"
+    | "request-ready";
+
+export type NotificationType = KnownNotificationType | (string & {});
 
 export type Notification = {
     id: string;

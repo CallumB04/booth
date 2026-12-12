@@ -1,4 +1,4 @@
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 import type { SideNavOption } from "./SideNav";
 
 interface SideNavItemProps {
@@ -9,26 +9,31 @@ interface SideNavItemProps {
 
 const SideNavItem = ({ option, active, onClick }: SideNavItemProps) => {
     return (
-        <div
+        <button
+            type="button"
+            role="tab"
+            aria-selected={active ?? false}
+            tabIndex={active ? 0 : -1}
             onClick={onClick}
-            className={twMerge(
-                "text-text-secondary hover:bg-surface-hover hover:text-text-primary flex h-9.5 cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 text-[12.5px] transition-colors select-none",
-                active &&
-                    "bg-highlight/10 text-highlight-soft hover:bg-highlight/10 hover:text-highlight-soft"
+            className={cn(
+                "rounded-control text-small flex h-8 w-full cursor-pointer items-center justify-between gap-2 px-2.5 text-left whitespace-nowrap lowercase transition-colors duration-(--dur-instant) select-none max-lg:h-10 max-lg:w-auto max-lg:shrink-0 max-lg:px-3",
+                active
+                    ? "bg-mint text-forest-text font-medium"
+                    : "text-fg-muted hover:bg-surface-hover hover:text-fg"
             )}
         >
             <span className="truncate">{option.label}</span>
             {option.count !== undefined && (
                 <span
-                    className={twMerge(
-                        "shrink-0 font-mono text-[10px] tabular-nums",
-                        active ? "text-highlight-soft" : "text-text-disabled"
+                    className={cn(
+                        "text-meta shrink-0 tabular-nums",
+                        active ? "text-forest-text" : "text-fg-faint"
                     )}
                 >
                     {option.count}
                 </span>
             )}
-        </div>
+        </button>
     );
 };
 

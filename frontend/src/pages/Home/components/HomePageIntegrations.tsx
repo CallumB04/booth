@@ -1,100 +1,76 @@
-import {
-    BookOpenIcon,
-    MessagesSquareIcon,
-    SquareKanbanIcon,
-} from "lucide-react";
-import type { ReactNode } from "react";
-import { twMerge } from "tailwind-merge";
-import HomePageSectionLabel from "./HomePageSectionLabel";
+import HomePageSectionIntro from "./HomePageSectionIntro";
+import IntegrationsDiagram from "./IntegrationsDiagram";
 
 interface HomePageIntegrationsProps {
     className?: string;
 }
 
-interface IntegrationGroup {
-    icon: ReactNode;
-    label: string;
-    tools: string[];
-    description: string;
-    tag: string;
-}
-
-const groups: IntegrationGroup[] = [
+const groups = [
     {
-        icon: <MessagesSquareIcon size={20} />,
         label: "chat tools",
+        role: "create requests",
         tools: ["slack", "teams", "discord"],
         description:
             "DM the booth bot or @mention it in any channel. it'll create the request right there and drop the tickets straight in your inbox.",
-        tag: "create requests",
     },
     {
-        icon: <BookOpenIcon size={20} />,
         label: "meetings & docs",
+        role: "knowledge base",
         tools: ["granola", "notion"],
         description:
             "pull meeting transcripts and import documentation. booth extracts action items as tickets and uses the rest as searchable knowledge.",
-        tag: "knowledge base",
     },
     {
-        icon: <SquareKanbanIcon size={20} />,
         label: "task management",
-        tools: ["github", "jira"],
+        role: "import & export",
+        tools: ["jira", "linear", "github"],
         description:
             "two-way import and export for teams that already rely on another source of truth.",
-        tag: "import & export",
     },
 ];
 
 const HomePageIntegrations = ({ className }: HomePageIntegrationsProps) => {
     return (
-        <div className={twMerge("space-y-10 px-4 py-24", className)}>
-            <HomePageSectionLabel label="integrations" />
-            <div className="max-w-3xl space-y-3">
-                <h2 className="text-text-primary text-3xl font-medium tracking-tight sm:text-4xl">
-                    fits inside the tools your team already uses
-                </h2>
-                <p className="text-text-secondary text-lg">
-                    create requests from external chat tools, pull notes from
-                    your meetings, and sync the resulting tickets to wherever
-                    your team tracks work
-                </p>
+        <div className={className}>
+            <HomePageSectionIntro title="fits inside the tools your team already uses">
+                create requests from external chat tools, pull notes from your
+                meetings, and sync the resulting tickets to wherever your team
+                tracks work
+            </HomePageSectionIntro>
+
+            <div className="mt-16 lg:mt-24">
+                <IntegrationsDiagram
+                    variant="wide"
+                    className="hidden lg:block"
+                />
+                <IntegrationsDiagram
+                    variant="horizontal"
+                    className="hidden md:block lg:hidden"
+                />
+                <IntegrationsDiagram
+                    variant="vertical"
+                    className="mx-auto max-w-sm md:hidden"
+                />
             </div>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+
+            <div className="mt-16 grid grid-cols-1 gap-x-12 gap-y-10 md:grid-cols-3 lg:mt-24">
                 {groups.map((group) => (
                     <div
                         key={group.label}
-                        className="border-layout-border bg-surface hover:border-highlight flex flex-col gap-4 rounded-md border p-5 transition-colors"
+                        className="border-hairline border-t pt-5"
                     >
-                        {/* Header — icon + category label + tag */}
-                        <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-3">
-                                <div className="bg-highlight/10 text-highlight flex size-10 shrink-0 items-center justify-center rounded-md">
-                                    {group.icon}
-                                </div>
-                                <span className="text-text-primary text-sm font-medium">
-                                    {group.label}
-                                </span>
-                            </div>
-                            <span className="text-text-tertiary border-layout-border rounded-full border px-2 py-0.5 font-mono text-[10px] tracking-wider uppercase">
-                                {group.tag}
+                        <div className="flex items-baseline justify-between gap-x-4 md:flex-col lg:flex-row">
+                            <h3 className="text-lead font-medium">
+                                {group.label}
+                            </h3>
+                            <span className="text-fg-muted text-small">
+                                {group.role}
                             </span>
                         </div>
-
-                        {/* Tools as chips */}
-                        <div className="flex flex-wrap gap-1.5">
-                            {group.tools.map((tool) => (
-                                <span
-                                    key={tool}
-                                    className="bg-surface-muted text-text-secondary border-layout-border rounded border px-2 py-1 font-mono text-[11px]"
-                                >
-                                    {tool}
-                                </span>
-                            ))}
-                        </div>
-
-                        {/* Description */}
-                        <p className="text-text-secondary text-sm leading-relaxed">
+                        <p className="text-body mt-1">
+                            {group.tools.join(", ")}
+                        </p>
+                        <p className="text-fg-muted text-small mt-4 max-w-[44ch] text-pretty">
                             {group.description}
                         </p>
                     </div>

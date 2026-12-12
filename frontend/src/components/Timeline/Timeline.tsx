@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 
 interface TimelineProps {
     className?: string;
@@ -8,9 +8,7 @@ interface TimelineProps {
 
 // Vertical activity feed, each entry draws its own connecting rule
 const Timeline = ({ className, children }: TimelineProps) => {
-    return (
-        <div className={twMerge("flex flex-col", className)}>{children}</div>
-    );
+    return <div className={cn("flex flex-col", className)}>{children}</div>;
 };
 
 export default Timeline;

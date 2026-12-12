@@ -6,13 +6,15 @@ import Popup from "../../components/Popup/Popup";
 import PopupButtonsContainer from "../../components/Popup/PopupButtonsContainer";
 import { ALL_COUNTRIES } from "../../constants/countries";
 import { updateUserProfile } from "../../api/profiles";
-import LoadingSpinner from "../../components/LoadingSpinner/LoadingSpinner";
+import useToast from "../../components/Toast/useToast";
 
 interface UserProfileSetupPopupProps {
     closePopup: () => void;
 }
 
 const UserProfileSetupPopup = ({ closePopup }: UserProfileSetupPopupProps) => {
+    const { toast } = useToast();
+
     // input element values
     const [firstName, setFirstName] = useState<string>("");
     const [lastName, setLastName] = useState<string>("");
@@ -35,8 +37,12 @@ const UserProfileSetupPopup = ({ closePopup }: UserProfileSetupPopupProps) => {
                 closePopup();
             }
         } catch {
-            // TODO: add proper error messaging on popup
-            alert("Error updating profile, please try again");
+            toast({
+                title: "couldn't save your profile",
+                description:
+                    "nothing was changed. check your connection and save again.",
+                tone: "danger",
+            });
         } finally {
             setIsSaving(false);
         }
@@ -44,8 +50,8 @@ const UserProfileSetupPopup = ({ closePopup }: UserProfileSetupPopupProps) => {
 
     return (
         <Popup
-            title="Setup Profile"
-            description="Enter a few quick details to setup your personal profile"
+            title="set up your profile"
+            description="your name is how teammates see who asked for what"
             closePopup={closePopup}
             preventClose
         >
@@ -53,21 +59,22 @@ const UserProfileSetupPopup = ({ closePopup }: UserProfileSetupPopupProps) => {
             <div className="w-md max-w-full space-y-4">
                 <Input
                     className="w-full"
-                    label="First Name"
-                    placeholder="Enter your first name"
+                    label="first name"
+                    autoFocus
+                    autoComplete="given-name"
                     onChange={(val) => setFirstName(val)}
                 />
                 <Input
                     className="w-full"
-                    label="Last Name (optional)"
-                    placeholder="Enter your last name"
+                    label="last name (optional)"
+                    autoComplete="family-name"
                     onChange={(val) => setLastName(val)}
                 />
                 <Dropdown
                     className="w-full"
-                    label="Country (optional)"
+                    label="country (optional)"
                     options={ALL_COUNTRIES}
-                    placeholder="Choose a country"
+                    placeholder="choose a country"
                     onChange={(val) => setCountry(val)}
                 />
             </div>
@@ -75,17 +82,11 @@ const UserProfileSetupPopup = ({ closePopup }: UserProfileSetupPopupProps) => {
                 <Button
                     variant="primary"
                     className="w-full"
-                    disabled={firstName.length < 3 || isSaving}
+                    disabled={firstName.trim().length < 1}
+                    loading={isSaving}
                     onClick={handleSave}
                 >
-                    {isSaving ? (
-                        <>
-                            <LoadingSpinner variant="btn-disabled" />
-                            Saving
-                        </>
-                    ) : (
-                        "Save"
-                    )}
+                    save profile
                 </Button>
             </PopupButtonsContainer>
         </Popup>

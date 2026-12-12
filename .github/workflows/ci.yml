@@ -56,8 +56,33 @@ jobs:
             - name: Vet
               run: go vet ./...
 
+            # Local Supabase stack (Postgres + Auth) with every migration and supabase/seed.sql
+            # applied, so the Go integration tests run against a real, seeded database.
+            # The CLI version is pinned in the root package.json.
+            - name: Setup Node (Supabase CLI)
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: npm
+                  cache-dependency-path: package-lock.json
+
+            - name: Install Supabase CLI
+              run: npm ci
+              working-directory: .
+
+            - name: Generate local signing key
+              run: npm run keys
+              working-directory: .
+
+            # Auth is kept because the seed inserts into tables its migrations create (auth.identities).
+            - name: Start local database (migrations + seed)
+              run: npx supabase start -x realtime,storage-api,imgproxy,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+              working-directory: .
+
             - name: Test
               run: go test ./... -race -count=1
+              env:
+                  TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:58322/postgres
 
             - name: Build
               run: go build ./...

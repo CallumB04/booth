@@ -1,13 +1,17 @@
-import { useState, type ReactNode } from "react";
-import { twMerge } from "tailwind-merge";
+import { useRef, useState, type ReactNode } from "react";
 import {
     EllipsisVerticalIcon,
     InboxIcon,
+    PencilIcon,
     PlusIcon,
     TrashIcon,
 } from "lucide-react";
+import { cn } from "../../util/cn";
+import ActionBar from "../../components/ActionBar/ActionBar";
 import AppLogo from "../../components/AppLogo/AppLogo";
+import AskCard, { AskMark } from "../../components/AskCard/AskCard";
 import AvatarStack from "../../components/AvatarStack/AvatarStack";
+import BoothMark from "../../components/BoothMark/BoothMark";
 import Breadcrumb from "../../components/Breadcrumb/Breadcrumb";
 import Button from "../../components/Button/Button";
 import Card from "../../components/Card/Card";
@@ -16,1112 +20,1426 @@ import Chip from "../../components/Chip/Chip";
 import ClickableGroup from "../../components/ClickableGroup/ClickableGroup";
 import ClickableText from "../../components/Text/ClickableText";
 import CodeInput from "../../components/CodeInput/CodeInput";
-import SearchPopup from "../../components/SearchPopup/SearchPopup";
+import ConfidenceMeter from "../../components/ConfidenceMeter/ConfidenceMeter";
+import ConfirmPopup from "../../components/ConfirmPopup/ConfirmPopup";
 import CountBadge from "../../components/CountBadge/CountBadge";
 import DatePicker from "../../components/DatePicker/DatePicker";
+import Disclosure from "../../components/Disclosure/Disclosure";
 import Divider from "../../components/Divider/Divider";
 import Dropdown from "../../components/Dropdown/Dropdown";
 import EmptyStateCard from "../../components/EmptyStateCard/EmptyStateCard";
 import FactChip from "../../components/FactChip/FactChip";
 import FileUpload from "../../components/FileUpload/FileUpload";
+import InlineEditText from "../../components/InlineEditText/InlineEditText";
 import Input from "../../components/Input/Input";
-import InputLabel from "../../components/Text/InputLabel";
+import KeyHint from "../../components/KeyHint/KeyHint";
 import LinkButton from "../../components/Button/LinkButton";
 import LoadingSpinner from "../../components/LoadingSpinner/LoadingSpinner";
-import MonoLabel from "../../components/Text/MonoLabel";
+import MetaLabel from "../../components/Text/MetaLabel";
 import MultiSelect from "../../components/MultiSelect/MultiSelect";
 import Navigator from "../../components/Navigator/Navigator";
 import Page from "../../components/Page/Page";
-import PageHeader from "../../components/Page/PageHeader";
 import Panel from "../../components/Panel/Panel";
 import PanelRow from "../../components/Panel/PanelRow";
 import Popout from "../../components/Popout/Popout";
 import Popup from "../../components/Popup/Popup";
+import PopupButtonsContainer from "../../components/Popup/PopupButtonsContainer";
 import PriorityFlag from "../../components/PriorityTag/PriorityFlag";
 import PriorityTag from "../../components/PriorityTag/PriorityTag";
 import ProgressBar from "../../components/ProgressBar/ProgressBar";
+import ProviderIcon from "../../components/ProviderIcon/ProviderIcon";
+import { PROVIDER_LABELS } from "../../components/ProviderIcon/providerLabels";
 import RadioGroup from "../../components/RadioGroup/RadioGroup";
+import RationaleDisclosure from "../../components/RationaleDisclosure/RationaleDisclosure";
 import SearchBar from "../../components/SearchBar/SearchBar";
-import Section from "../../components/Section/Section";
+import SearchPopup from "../../components/SearchPopup/SearchPopup";
 import SideNav from "../../components/SideNav/SideNav";
-import StatCard from "../../components/StatCard/StatCard";
+import Skeleton from "../../components/Skeleton/Skeleton";
+import SkeletonRow from "../../components/Skeleton/SkeletonRow";
+import SkeletonText from "../../components/Skeleton/SkeletonText";
+import Slider from "../../components/Slider/Slider";
+import SpecCard from "../../components/SpecCard/SpecCard";
 import StatusDot from "../../components/StatusDot/StatusDot";
 import StatusTag from "../../components/StatusTag/StatusTag";
 import Tag from "../../components/Tag/Tag";
+import TeamIcon from "../../components/TeamIcon/TeamIcon";
 import Textarea from "../../components/Textarea/Textarea";
 import Timeline from "../../components/Timeline/Timeline";
 import TimelineItem from "../../components/Timeline/TimelineItem";
 import TimePicker from "../../components/TimePicker/TimePicker";
 import Toggle from "../../components/Toggle/Toggle";
+import TranslateStage, {
+    type TranslateStageHandle,
+} from "../../components/TranslateStage/TranslateStage";
 import UserAvatar from "../../components/UserAvatar/UserAvatar";
+import useToast from "../../components/Toast/useToast";
+import useClickOutside from "../../hooks/useClickOutside";
+import usePageTitle from "../../hooks/usePageTitle";
+import { useTheme } from "../../contexts/ThemeContext";
+import type { ConnectionStatus } from "../../api/connections";
 import type { UserProfile } from "../../api/profiles";
+import { ALL_REQUEST_STATUSES } from "../../api/requests";
+import type { Team } from "../../api/teams";
+import { ALL_TICKET_PRIORITIES, ALL_TICKET_STATUSES } from "../../api/tickets";
 import {
     ALL_CUSTOM_APP_COLORS,
     type CustomAppColor,
 } from "../../constants/colors";
-import { BUTTON_ICON_SIZE } from "../../constants/icons";
-import { usePopup } from "../../contexts/PopupContext";
-import { useTheme } from "../../contexts/ThemeContext";
-import { useUser } from "../../contexts/UserContext";
 import {
-    createOrganisation,
-    fetchOrganisationMembers,
-    fetchOrganisations,
-    type Organisation,
-    type OrganisationMember,
-} from "../../api";
-import { updateUserProfile } from "../../api/profiles";
-import { markNotificationAsRead } from "../../api/notifications";
-import { signIn, signUp } from "../../supabase/users";
-import usePageTitle from "../../hooks/usePageTitle";
+    ALL_STATUS_TONES,
+    toneOf,
+    type AnyStatus,
+    type StatusTone,
+} from "../../constants/status";
+import type { IconProvider } from "../../components/ProviderIcon/ProviderIcon";
 
-/**
- * Internal reference of every token and component in the app.
- * Not linked from the navigation - reach it directly at /design.
- * Every tab lives in this one file on purpose: it is a test surface, not app code.
- */
+// Development-only gallery of every token and shared component. Routed at
+// /design when running the dev server, never part of a production build.
 
-const TABS = [
-    "components",
-    "colour",
-    "type",
-    "foundations",
-    "testing",
-] as const;
-
+const TABS = ["foundations", "materials", "status", "components"] as const;
 type Tab = (typeof TABS)[number];
 
-// Held outside the component, Navigator resets its selection when options change identity
-const TAB_OPTIONS = TABS.map((tab) => ({ label: tab }));
+// -- Sample data, nothing here is fetched --
 
-// Swatch classes are written out in full, tailwind only picks up literal class names
-type ColourToken = {
-    token: string;
-    swatch: string;
+const profile = (id: string, first: string, last: string): UserProfile => ({
+    id,
+    first_name: first,
+    last_name: last,
+    avatar_url: "",
+    country: "",
+    created_at: "2026-11-02T09:00:00Z",
+});
+
+const PEOPLE = [
+    profile("1", "Callum", "Burgoyne"),
+    profile("2", "Maya", "Chen"),
+    profile("3", "Devon", "Okafor"),
+    profile("4", "Priya", "Natarajan"),
+    profile("5", "Kacper", "Nowak"),
+    profile("6", "Ines", "Moreau"),
+];
+
+const TEAM: Team = {
+    id: "t1",
+    name: "Backend",
+    description: "apis, data and anything with a queue in it",
+    color: "blue",
+    member_count: 4,
+    created_at: "2026-11-02T09:00:00Z",
 };
 
-type ColourGroup = {
-    label: string;
-    tokens: ColourToken[];
-};
+const DROPDOWN_OPTIONS = [
+    { label: "anyone", value: "any" },
+    { label: "Callum Burgoyne", value: "callum", description: "owner" },
+    { label: "Maya Chen", value: "maya", description: "admin" },
+    { label: "Devon Okafor", value: "devon", description: "backend" },
+];
 
-const COLOUR_GROUPS: ColourGroup[] = [
+const TONE_OPTIONS = [
     {
-        label: "brand",
-        tokens: [
-            { token: "highlight", swatch: "bg-highlight" },
-            { token: "highlight-hover", swatch: "bg-highlight-hover" },
-            { token: "highlight-bright", swatch: "bg-highlight-bright" },
-            { token: "highlight-soft", swatch: "bg-highlight-soft" },
-            { token: "highlight-dim", swatch: "bg-highlight-dim" },
-            { token: "highlight-on", swatch: "bg-highlight-on" },
+        label: "neutral",
+        value: "neutral",
+        description: "plain statements, no softening",
+    },
+    {
+        label: "concise",
+        value: "concise",
+        description: "as few words as the spec allows",
+    },
+    {
+        label: "friendly",
+        value: "friendly",
+        description: "the way a helpful teammate would write it",
+    },
+];
+
+const CONNECTION_STATUSES: ConnectionStatus[] = [
+    "pending",
+    "connected",
+    "error",
+    "disconnected",
+];
+
+const PROVIDERS: IconProvider[] = [
+    "slack",
+    "teams",
+    "discord",
+    "jira",
+    "linear",
+    "github",
+    "notion",
+    "granola",
+];
+
+// -- Tokens, as documented --
+
+type Swatch = { token: string; note: string };
+
+const COLOUR_GROUPS: { label: string; swatches: Swatch[] }[] = [
+    {
+        label: "materials",
+        swatches: [
+            { token: "paper", note: "the page" },
+            { token: "surface", note: "cards and panels" },
+            { token: "surface-sunken", note: "the rail, inset wells" },
+            { token: "surface-hover", note: "hovered rows" },
+            { token: "ink", note: "machine surfaces" },
+            { token: "ink-raised", note: "hover, on ink" },
         ],
     },
     {
         label: "text",
-        tokens: [
-            { token: "text-display", swatch: "bg-text-display" },
-            { token: "text-primary", swatch: "bg-text-primary" },
-            { token: "text-secondary", swatch: "bg-text-secondary" },
-            { token: "text-tertiary", swatch: "bg-text-tertiary" },
-            { token: "text-disabled", swatch: "bg-text-disabled" },
-            { token: "text-faint", swatch: "bg-text-faint" },
+        swatches: [
+            { token: "fg", note: "body and headings" },
+            { token: "fg-muted", note: "secondary" },
+            { token: "fg-faint", note: "meta, never alone" },
+            { token: "fg-disabled", note: "disabled, placeholder" },
         ],
     },
     {
-        label: "surfaces",
-        tokens: [
-            { token: "background", swatch: "bg-background" },
-            { token: "rail", swatch: "bg-rail" },
-            { token: "surface", swatch: "bg-surface" },
-            { token: "surface-muted", swatch: "bg-surface-muted" },
-            { token: "surface-raised", swatch: "bg-surface-raised" },
-            { token: "surface-hover", swatch: "bg-surface-hover" },
+        label: "brand",
+        swatches: [
+            { token: "brand", note: "icons, dots, bars" },
+            { token: "forest", note: "button fills" },
+            { token: "forest-text", note: "accent text" },
+            { token: "mint", note: "tint" },
+            { token: "mint-strong", note: "highlight, selection" },
         ],
     },
     {
-        label: "borders",
-        tokens: [
-            { token: "layout-border", swatch: "bg-layout-border" },
-            { token: "surface-border", swatch: "bg-surface-border" },
-            {
-                token: "surface-border-hover",
-                swatch: "bg-surface-border-hover",
-            },
-            { token: "input-border", swatch: "bg-input-border" },
-            { token: "input-border-hover", swatch: "bg-input-border-hover" },
-            { token: "popup-border", swatch: "bg-popup-border" },
+        label: "semantic",
+        swatches: [
+            { token: "attention", note: "needs a human: dots" },
+            { token: "attention-text", note: "needs a human: text" },
+            { token: "attention-tint", note: "needs a human: fill" },
+            { token: "danger", note: "destructive: icons" },
+            { token: "danger-text", note: "destructive: text" },
+            { token: "danger-tint", note: "destructive: fill" },
         ],
     },
     {
-        label: "state",
-        tokens: [
-            { token: "success", swatch: "bg-success" },
-            { token: "warning", swatch: "bg-warning" },
-            { token: "danger", swatch: "bg-danger" },
-            { token: "danger-soft", swatch: "bg-danger-soft" },
-        ],
-    },
-    {
-        label: "ticket status",
-        tokens: [
-            { token: "ticket-resolved", swatch: "bg-ticket-resolved" },
-            { token: "ticket-in-progress", swatch: "bg-ticket-in-progress" },
-            { token: "ticket-todo", swatch: "bg-ticket-todo" },
-            { token: "ticket-unassigned", swatch: "bg-ticket-unassigned" },
-            { token: "ticket-paused", swatch: "bg-ticket-paused" },
-            { token: "ticket-cancelled", swatch: "bg-ticket-cancelled" },
-        ],
-    },
-    {
-        label: "app colours",
-        tokens: ALL_CUSTOM_APP_COLORS.map((color) => ({
-            token: `app-${color}`,
-            swatch: `bg-app-${color}`,
-        })),
-    },
-];
-
-const TYPE_SCALE = [
-    {
-        spec: "38 / 300 / -3.5%",
-        usage: "display",
-        className: "text-[38px] font-light tracking-[-0.035em] lowercase",
-    },
-    {
-        spec: "27 / 400 / -2.5%",
-        usage: "PageHeader",
-        className: "text-[27px] tracking-[-0.025em] lowercase",
-    },
-    {
-        spec: "26 / 300 / -3%",
-        usage: "StatCard figures",
-        className: "text-[26px] font-light tracking-[-0.03em] tabular-nums",
-    },
-    {
-        spec: "14 / 400",
-        usage: "body, CardTitle",
-        className: "text-[14px] lowercase",
-    },
-    {
-        spec: "13 / 400",
-        usage: "PanelHeader, rows",
-        className: "text-[13px] lowercase",
-    },
-    {
-        spec: "12.5 / 400",
-        usage: "nav, buttons",
-        className: "text-[12.5px] lowercase",
-    },
-    {
-        spec: "10 / +11% mono",
-        usage: "MonoLabel, InputLabel",
-        className: "font-mono text-[10px] tracking-[0.11em] uppercase",
-    },
-    {
-        spec: "10 / mono",
-        usage: "tags, refs, meta",
-        className: "font-mono text-[10px] lowercase",
-    },
-];
-
-const SPACING_SCALE = [4, 6, 8, 10, 14, 20, 26, 34];
-
-const RADII = [
-    { label: "4px · badges", className: "rounded-[4px]" },
-    { label: "5px · tags", className: "rounded-[5px]" },
-    { label: "6px · nav, chips", className: "rounded-md" },
-    { label: "7px · buttons, inputs", className: "rounded-[7px]" },
-    { label: "9px · popouts, cards", className: "rounded-[9px]" },
-    { label: "10px · panels", className: "rounded-[10px]" },
-    { label: "full · pills, avatars", className: "rounded-full" },
-];
-
-const DROPDOWN_OPTIONS = [
-    { label: "All options", value: "" },
-    { label: "Example option one", value: "one" },
-    {
-        label: "Example option two",
-        value: "two",
-        description: "options can carry a description",
-    },
-    { label: "Example option three", value: "three" },
-];
-
-const MULTI_SELECT_OPTIONS = DROPDOWN_OPTIONS.slice(1);
-
-const NAVIGATOR_OPTIONS = [
-    { label: "Board" },
-    { label: "List" },
-    { label: "Timeline" },
-];
-
-const SIDE_NAV_OPTIONS = [
-    { label: "All entries", count: 142 },
-    { label: "Routing rules", count: 38 },
-    { label: "Teams", count: 24 },
-    { label: "Policies", count: 12 },
-];
-
-const RADIO_OPTIONS = [
-    { label: "Example option one", value: "one" },
-    {
-        label: "Example option two",
-        value: "two",
-        description: "options can carry a description",
-    },
-    { label: "Example option three", value: "three" },
-];
-
-const SEARCH_GROUPS = [
-    {
-        label: "Go to",
-        options: [
-            { label: "Dashboard", value: "dashboard", meta: "workspace" },
-            { label: "Tickets", value: "tickets", meta: "workspace" },
-            { label: "Insights", value: "insights", meta: "intelligence" },
+        label: "lines and controls",
+        swatches: [
+            { token: "hairline", note: "every divider" },
+            { token: "hairline-strong", note: "emphasis, dashed" },
+            { token: "control-border", note: "inputs at rest" },
+            { token: "control-border-hover", note: "inputs, hovered" },
+            { token: "focus-ring", note: "keyboard focus" },
+            { token: "float-bg", note: "popouts, dialogs" },
         ],
     },
 ];
 
-const EXAMPLE_PROFILE: UserProfile = {
-    id: "example",
-    first_name: "Callum",
-    last_name: "Burgoyne",
-    avatar_url: "",
-    country: "United Kingdom",
-    created_at: new Date().toISOString(),
+const TYPE_SCALE: { name: string; size: string; role: string }[] = [
+    { name: "text-meta", size: "11", role: "captions, timestamps, counts" },
+    { name: "text-small", size: "12.5", role: "buttons, labels, dense rows" },
+    { name: "text-body", size: "14", role: "the default" },
+    { name: "text-lead", size: "16", role: "asks, intros, popup titles" },
+    { name: "text-h4", size: "20", role: "section titles" },
+    { name: "text-h3", size: "26", role: "page titles" },
+    { name: "text-h2", size: "34", role: "landing section heads" },
+    { name: "text-h1", size: "44", role: "landing, small screens" },
+    { name: "text-display", size: "60", role: "landing hero" },
+    { name: "text-display-lg", size: "72", role: "landing hero, wide" },
+];
+
+const RADII: { name: string; px: string; means: string }[] = [
+    { name: "rounded-machine", px: "4", means: "booth made it" },
+    { name: "rounded-control", px: "6", means: "you can operate it" },
+    { name: "rounded-card", px: "12", means: "it holds human content" },
+    { name: "rounded-pill", px: "999", means: "a count, a person, a filter" },
+];
+
+const DURATIONS: { token: string; ms: number; use: string }[] = [
+    { token: "--dur-instant", ms: 120, use: "hover, press, exits" },
+    { token: "--dur-quick", ms: 200, use: "popouts, highlights" },
+    { token: "--dur-standard", ms: 280, use: "a card arriving" },
+    { token: "--dur-deliberate", ms: 420, use: "a bar filling" },
+];
+
+const TONE_NOTES: Record<StatusTone, string> = {
+    "neutral-open": "still being worked out. hollow ring, no fill.",
+    attention: "waiting on a human. the only amber in the product.",
+    "neutral-ready": "decided, nothing left but to send. solid ink dot.",
+    done: "out the door. brand dot on mint.",
+    "neutral-closed": "ended without being sent. faded.",
 };
 
-const EXAMPLE_TEAM: UserProfile[] = [
-    { ...EXAMPLE_PROFILE, id: "1", first_name: "Kacper", last_name: "Nowak" },
-    { ...EXAMPLE_PROFILE, id: "2", first_name: "Priya", last_name: "Shah" },
-    { ...EXAMPLE_PROFILE, id: "3", first_name: "Tom", last_name: "Reid" },
-    { ...EXAMPLE_PROFILE, id: "4", first_name: "Rosa", last_name: "Mendes" },
-    { ...EXAMPLE_PROFILE, id: "5", first_name: "Mia", last_name: "Ahmed" },
-];
+// -- Layout helpers for the gallery itself --
 
-const ComponentsTab = () => {
-    const [selectedChip, setSelectedChip] = useState<string>("one");
-    const [popoutVisible, setPopoutVisible] = useState<boolean>(false);
-    const [searchOpen, setSearchOpen] = useState<boolean>(false);
-
-    const { pushPopup, popPopup } = usePopup();
-
-    return (
-        <div className="max-w-3xl space-y-10">
-            <Section label="Button">
-                <div className="flex flex-wrap items-center gap-2.5">
-                    <Button variant="primary">Primary</Button>
-                    <Button variant="secondary">Secondary</Button>
-                    <Button variant="accent">Accent</Button>
-                    <Button variant="danger">Danger</Button>
-                    <Button variant="secondary-transparent">Transparent</Button>
-                    <Button variant="danger-transparent">
-                        <TrashIcon size={BUTTON_ICON_SIZE} />
-                        Delete
-                    </Button>
-                </div>
-                <div className="flex flex-wrap items-center gap-2.5">
-                    <Button variant="primary" disabled>
-                        Disabled
-                    </Button>
-                    <Button variant="secondary" disabled>
-                        Disabled
-                    </Button>
-                    <Button variant="danger" disabled>
-                        Disabled
-                    </Button>
-                    <Button variant="primary" disabled>
-                        <LoadingSpinner variant="btn-disabled" />
-                        Loading
-                    </Button>
-                </div>
-                <div className="flex flex-wrap items-center gap-2.5">
-                    <Button variant="primary" size="sm">
-                        <PlusIcon size={15} />
-                        Small
-                    </Button>
-                    <Button variant="secondary" size="sm">
-                        Small
-                    </Button>
-                    <LinkButton to="/test" variant="secondary">
-                        Link button
-                    </LinkButton>
-                </div>
-            </Section>
-
-            <Section label="Input & Textarea">
-                <div className="flex gap-3">
-                    <Input
-                        containerClassName="flex-1"
-                        className="w-full"
-                        label="Example label"
-                        placeholder="Example placeholder"
-                    />
-                    <Input
-                        containerClassName="flex-1"
-                        className="w-full"
-                        label="Disabled"
-                        defaultValue="Example value"
-                        disabled
-                    />
-                </div>
-                <div className="flex gap-3">
-                    <Textarea
-                        containerClassName="flex-1"
-                        label="Example label"
-                        placeholder="Example placeholder"
-                    />
-                    <Textarea
-                        containerClassName="flex-1"
-                        label="Disabled"
-                        defaultValue="Example value"
-                        disabled
-                    />
-                </div>
-            </Section>
-
-            <Section label="SearchBar">
-                <SearchBar
-                    containerClassName="max-w-sm"
-                    className="w-full"
-                    label="Example label"
-                    placeholder="Search here..."
-                />
-            </Section>
-
-            <Section label="Dropdown & MultiSelect">
-                <div className="flex items-start gap-3">
-                    <Dropdown
-                        containerClassName="flex-1"
-                        options={DROPDOWN_OPTIONS}
-                        label="Example label"
-                        defaultValue=""
-                    />
-                    <MultiSelect
-                        containerClassName="flex-1"
-                        options={MULTI_SELECT_OPTIONS}
-                        label="Example label"
-                        defaultValues={["one"]}
-                    />
-                </div>
-                {/* Same component, with an inline label instead of one above */}
-                <div className="flex flex-wrap gap-2">
-                    <Dropdown
-                        size="sm"
-                        inlineLabel="team"
-                        options={DROPDOWN_OPTIONS}
-                        defaultValue=""
-                    />
-                    <Dropdown
-                        size="sm"
-                        inlineLabel="priority"
-                        options={DROPDOWN_OPTIONS}
-                        defaultValue=""
-                    />
-                </div>
-                <div className="flex items-start gap-3">
-                    <Dropdown
-                        containerClassName="flex-1"
-                        options={DROPDOWN_OPTIONS}
-                        label="Disabled"
-                        disabled
-                    />
-                    <MultiSelect
-                        containerClassName="flex-1"
-                        options={MULTI_SELECT_OPTIONS}
-                        label="Disabled"
-                        disabled
-                    />
-                </div>
-            </Section>
-
-            <Section label="DatePicker & TimePicker">
-                <div className="flex items-start gap-3">
-                    <DatePicker containerClassName="flex-1" label="Due date" />
-                    <TimePicker
-                        containerClassName="w-40"
-                        label="Due time"
-                        defaultValue="09:00"
-                    />
-                </div>
-            </Section>
-
-            <Section label="CodeInput & FileUpload">
-                <CodeInput label="Verification code" />
-                <FileUpload label="Attachments" />
-            </Section>
-
-            <Section label="Checkbox, Toggle & RadioGroup">
-                <div className="flex flex-wrap gap-x-10 gap-y-3">
-                    <div className="flex flex-col items-start gap-3">
-                        <Checkbox label="Example option" defaultChecked />
-                        <Checkbox label="Example option" />
-                        <Checkbox label="Disabled" disabled />
-                        <Checkbox label="Disabled" defaultChecked disabled />
-                    </div>
-                    <div className="flex flex-col items-start gap-3">
-                        <Toggle label="Example option" defaultChecked />
-                        <Toggle label="Example option" />
-                        <Toggle label="Disabled" disabled />
-                        <Toggle label="Disabled" defaultChecked disabled />
-                    </div>
-                </div>
-                <RadioGroup
-                    label="Inline"
-                    options={RADIO_OPTIONS}
-                    defaultValue="two"
-                />
-                <RadioGroup
-                    label="Boxed"
-                    options={RADIO_OPTIONS}
-                    defaultValue="two"
-                    boxed
-                />
-            </Section>
-
-            <Section label="Navigator, SideNav, Chip & Breadcrumb">
-                <Navigator
-                    options={NAVIGATOR_OPTIONS}
-                    defaultOptionLabel="Board"
-                />
-                <SideNav
-                    className="max-w-56"
-                    options={SIDE_NAV_OPTIONS}
-                    defaultOptionLabel="All entries"
-                />
-                <Breadcrumb root="Workspace" leaf="Dashboard" />
-                <div className="flex flex-wrap gap-2">
-                    {["one", "two", "three"].map((chip) => (
-                        <Chip
-                            key={chip}
-                            selected={chip === selectedChip}
-                            onClick={() => setSelectedChip(chip)}
-                        >
-                            option {chip}
-                        </Chip>
-                    ))}
-                    <Chip disabled>disabled</Chip>
-                </div>
-            </Section>
-
-            <Section label="Tags & status">
-                <div className="flex flex-wrap items-center gap-2">
-                    <PriorityTag priority="low" />
-                    <PriorityTag priority="medium" />
-                    <PriorityTag priority="high" />
-                    <PriorityFlag priority="high" />
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                    <StatusTag status="unassigned" />
-                    <StatusTag status="todo" />
-                    <StatusTag status="in-progress" />
-                    <StatusTag status="paused" />
-                    <StatusTag status="resolved" />
-                    <StatusTag status="cancelled" />
-                </div>
-                <div className="flex flex-wrap items-center gap-3">
-                    <StatusDot status="unassigned" />
-                    <StatusDot status="todo" />
-                    <StatusDot status="in-progress" />
-                    <StatusDot status="paused" />
-                    <StatusDot status="resolved" />
-                    <StatusDot status="cancelled" />
-                </div>
-                <div className="flex flex-wrap gap-2">
-                    {ALL_CUSTOM_APP_COLORS.map((color) => (
-                        <Tag key={color} color={color as CustomAppColor}>
-                            {color}
-                        </Tag>
-                    ))}
-                </div>
-                <div className="flex flex-wrap items-center gap-3">
-                    <CountBadge>4</CountBadge>
-                    <CountBadge variant="warning">12</CountBadge>
-                    <CountBadge variant="neutral">86</CountBadge>
-                    <FactChip label="since" value="Fri 15 Aug" />
-                </div>
-            </Section>
-
-            <Section label="Card">
-                <div className="grid grid-cols-2 gap-4">
-                    <Card
-                        className="w-full"
-                        title="Default card"
-                        description="This is an example of a card"
-                    />
-                    <Card
-                        className="w-full"
-                        title="Muted card"
-                        description="This is an example of a card"
-                        variant="muted"
-                    />
-                    <Card
-                        className="w-full"
-                        title="Highlight card"
-                        description="Marks anything the agent produced"
-                        variant="highlight"
-                    />
-                    <Card
-                        className="w-full"
-                        title="Clickable card"
-                        description="This is an example of a card"
-                        onClick={() => {}}
-                    />
-                </div>
-            </Section>
-
-            <Section label="StatCard & ProgressBar">
-                <div className="grid grid-cols-3 gap-4">
-                    <StatCard
-                        label="Open tickets"
-                        value="24"
-                        caption="+12% on last week"
-                        captionVariant="success"
-                    />
-                    <StatCard
-                        label="Avg resolution"
-                        value="4.2h"
-                        caption="−8% on last week"
-                        captionVariant="danger"
-                    />
-                    <StatCard
-                        label="Unassigned"
-                        value="03"
-                        caption="Across 2 teams"
-                    />
-                </div>
-                <ProgressBar
-                    className="max-w-sm"
-                    targetValue={100}
-                    currentValue={62}
-                    currentLabel="62 resolved"
-                    targetLabel="100"
-                />
-            </Section>
-
-            <Section label="Panel">
-                <Panel
-                    title="Needs your decision"
-                    count={3}
-                    action={
-                        <ClickableText onClick={() => {}}>
-                            view all →
-                        </ClickableText>
-                    }
-                >
-                    {["ACM-341", "ACM-359", "ACM-362"].map((code) => (
-                        <PanelRow key={code} onClick={() => {}}>
-                            <PriorityFlag priority="high" />
-                            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                                <p className="text-text-primary truncate text-[13.5px]">
-                                    Example ticket title
-                                </p>
-                                <p className="text-text-faint font-mono text-[10px]">
-                                    {code} · Platform
-                                </p>
-                            </span>
-                            <StatusTag status="in-progress" />
-                        </PanelRow>
-                    ))}
-                </Panel>
-            </Section>
-
-            <Section label="Timeline">
-                <Timeline>
-                    {["opened this ticket", "left an update"].map(
-                        (verb, index, all) => (
-                            <TimelineItem
-                                key={verb}
-                                avatar={
-                                    <UserAvatar
-                                        profile={EXAMPLE_PROFILE}
-                                        size="sm"
-                                    />
-                                }
-                                actor="Callum Burgoyne"
-                                verb={verb}
-                                time="4m ago"
-                                last={index === all.length - 1}
-                            >
-                                <p className="text-text-secondary text-[13.5px] leading-relaxed">
-                                    Entries with a body draw it in a bubble,
-                                    entries without one are a single line.
-                                </p>
-                            </TimelineItem>
-                        )
-                    )}
-                </Timeline>
-            </Section>
-
-            <Section label="Avatars">
-                <div className="flex items-center gap-4">
-                    <UserAvatar profile={EXAMPLE_PROFILE} />
-                    <UserAvatar profile={EXAMPLE_PROFILE} size="sm" />
-                    <UserAvatar profile={EXAMPLE_PROFILE} size="xs" />
-                    <UserAvatar profile={undefined} />
-                    <AvatarStack profiles={EXAMPLE_TEAM} />
-                </div>
-            </Section>
-
-            <Section label="LoadingSpinner & EmptyStateCard">
-                <div className="flex items-center gap-4">
-                    <LoadingSpinner variant="bg" />
-                    <LoadingSpinner variant="surface" />
-                    <LoadingSpinner variant="btn-disabled" />
-                </div>
-                <EmptyStateCard
-                    icon={<InboxIcon size={24} />}
-                    title="Nothing here yet"
-                    description="Example description explaining what would normally appear in this list."
-                    button={{
-                        label: "Example action",
-                        icon: <PlusIcon size={BUTTON_ICON_SIZE} />,
-                        onClick: () => {},
-                    }}
-                />
-            </Section>
-
-            <Section label="Brand">
-                <AppLogo />
-            </Section>
-
-            <Section label="Typography">
-                <PageHeader>page title</PageHeader>
-                <InputLabel text="Example input label" />
-                <MonoLabel>example mono label</MonoLabel>
-                <ClickableText onClick={() => {}}>
-                    Example clickable text
-                </ClickableText>
-                <Divider />
-            </Section>
-
-            <Section label="Popout, Popup & SearchPopup">
-                <div className="flex flex-wrap items-center gap-3">
-                    <ClickableGroup
-                        className="relative"
-                        onClick={() => setPopoutVisible((prev) => !prev)}
-                    >
-                        <EllipsisVerticalIcon size={19} />
-                        {popoutVisible && (
-                            <Popout xPos="right" yPos="bottom" title="actions">
-                                <Button
-                                    variant="secondary-transparent"
-                                    className="h-9 w-full justify-start rounded-none px-3"
-                                >
-                                    <PlusIcon size={15} />
-                                    Add
-                                </Button>
-                                <Button
-                                    variant="danger-transparent"
-                                    className="h-9 w-full justify-start rounded-none px-3"
-                                >
-                                    <TrashIcon size={15} />
-                                    Remove
-                                </Button>
-                            </Popout>
-                        )}
-                    </ClickableGroup>
-                    <Button
-                        variant="secondary"
-                        onClick={() =>
-                            pushPopup(
-                                <Popup
-                                    title="Example popup"
-                                    description="This is an example of a popup"
-                                    closePopup={popPopup}
-                                    className="w-100"
-                                >
-                                    <Divider />
-                                    <span className="flex justify-end gap-2">
-                                        <Button
-                                            variant="secondary-transparent"
-                                            onClick={popPopup}
-                                        >
-                                            Cancel
-                                        </Button>
-                                        <Button
-                                            variant="primary"
-                                            onClick={popPopup}
-                                        >
-                                            Confirm
-                                        </Button>
-                                    </span>
-                                </Popup>
-                            )
-                        }
-                    >
-                        Open popup
-                    </Button>
-                    <Button
-                        variant="secondary"
-                        onClick={() => setSearchOpen(true)}
-                    >
-                        Open search
-                    </Button>
-                    {searchOpen && (
-                        <SearchPopup
-                            groups={SEARCH_GROUPS}
-                            closePopup={() => setSearchOpen(false)}
-                        />
-                    )}
-                </div>
-            </Section>
+// One documented thing: its name on the left, the thing on the right
+const Specimen = ({
+    name,
+    note,
+    children,
+    className,
+}: {
+    name: string;
+    note?: string;
+    children: ReactNode;
+    className?: string;
+}) => (
+    <div className="border-t-hairline grid gap-x-8 gap-y-3 border-t py-6 md:grid-cols-[176px_1fr]">
+        <div className="space-y-1">
+            <h3 className="text-fg text-small font-medium">{name}</h3>
+            {note && <p className="text-fg-muted text-meta">{note}</p>}
         </div>
-    );
-};
-
-// Scratch controls for driving the api and auth by hand during development
-const TestingTab = () => {
-    const [orgs, setOrgs] = useState<Organisation[]>([]);
-    const [members, setMembers] = useState<OrganisationMember[]>([]);
-
-    const { theme, toggleTheme } = useTheme();
-    const {
-        sessionLoading,
-        user,
-        userProfile,
-        userProfileLoading,
-        refetchUserProfile,
-        signOut,
-    } = useUser();
-
-    const createOrg = async () => {
-        await createOrganisation({
-            name: "10X Managers",
-            logo_url: "example.com",
-        });
-    };
-
-    const fetchOrgs = async () => {
-        const resp = await fetchOrganisations();
-        if (resp) {
-            setOrgs(resp);
-        }
-    };
-
-    const fetchMembers = async () => {
-        const resp = await fetchOrganisationMembers(orgs[0].id);
-        if (resp) {
-            setMembers(resp);
-            console.log(resp);
-        }
-    };
-
-    const updateFirstName = async (first_name: string) => {
-        const resp = await updateUserProfile({ first_name });
-        if (resp) {
-            refetchUserProfile();
-        }
-    };
-
-    return (
-        <div className="max-w-3xl space-y-10">
-            <Section label="Account">
-                <div className="flex flex-wrap gap-2.5">
-                    <Button
-                        variant="primary"
-                        onClick={() =>
-                            signUp("callumburgoyne04@gmail.com", "abc123abc")
-                        }
-                    >
-                        Sign up
-                    </Button>
-                    <Button
-                        variant="secondary"
-                        onClick={() =>
-                            signIn("callumburgoyne04@gmail.com", "abc123abc")
-                        }
-                    >
-                        Sign in
-                    </Button>
-                    <Button variant="secondary" onClick={() => signOut()}>
-                        Sign out
-                    </Button>
-                </div>
-            </Section>
-
-            <Section label="Organisations">
-                <div className="flex flex-wrap gap-2.5">
-                    <Button variant="primary" onClick={createOrg}>
-                        <PlusIcon size={BUTTON_ICON_SIZE} />
-                        Create test org
-                    </Button>
-                    <Button variant="secondary" onClick={fetchOrgs}>
-                        Fetch orgs
-                    </Button>
-                    <Button
-                        variant="secondary"
-                        disabled={orgs.length === 0}
-                        onClick={fetchMembers}
-                    >
-                        Fetch members
-                    </Button>
-                </div>
-                <p className="text-text-secondary text-[13px]">
-                    {orgs.length === 0
-                        ? "No orgs fetched"
-                        : orgs.map((o) => o.name).join(", ")}
-                </p>
-                <p className="text-text-secondary text-[13px]">
-                    {members.length === 0
-                        ? "No members fetched"
-                        : members
-                              .map(
-                                  (m) =>
-                                      `${m.user.first_name ?? "unknown name"}: ${m.role}`
-                              )
-                              .join(", ")}
-                </p>
-            </Section>
-
-            <Section label="Profile">
-                <div className="flex flex-wrap gap-2.5">
-                    <Button
-                        variant="primary"
-                        onClick={() => updateFirstName("Callum")}
-                    >
-                        Set first name to Callum
-                    </Button>
-                    <Button
-                        variant="primary"
-                        onClick={() => updateFirstName("Ballum")}
-                    >
-                        Set first name to Ballum
-                    </Button>
-                </div>
-                <div className="text-text-secondary space-y-1 text-[13px]">
-                    <p>{sessionLoading ? "loading email..." : user?.email}</p>
-                    {userProfileLoading ? (
-                        <p>Loading user profile</p>
-                    ) : (
-                        <>
-                            <p>First name: {userProfile?.first_name ?? "-"}</p>
-                            <p>Last name: {userProfile?.last_name ?? "-"}</p>
-                            <p>Country: {userProfile?.country ?? "-"}</p>
-                        </>
-                    )}
-                </div>
-            </Section>
-
-            <Section label="Notifications & theme">
-                <div className="flex flex-wrap gap-2.5">
-                    <Button
-                        variant="secondary"
-                        onClick={() =>
-                            markNotificationAsRead(
-                                "926bb60b-259e-4284-bf0b-9cb7770342e3"
-                            )
-                        }
-                    >
-                        Mark notification as read
-                    </Button>
-                    <Button variant="secondary" onClick={toggleTheme}>
-                        Enable {theme === "light" ? "dark" : "light"} theme
-                    </Button>
-                </div>
-            </Section>
+        <div
+            className={cn(
+                "flex min-w-0 flex-wrap items-center gap-3",
+                className
+            )}
+        >
+            {children}
         </div>
-    );
-};
+    </div>
+);
 
-// Read the live token values so this page can never drift from App.css
-const readTokenValue = (token: string) =>
-    getComputedStyle(document.documentElement)
-        .getPropertyValue(`--color-${token}`)
-        .trim();
+const Group = ({ title, children }: { title: string; children: ReactNode }) => (
+    <section>
+        <h2 className="text-fg text-h4 type-heading pb-4 lowercase">{title}</h2>
+        {children}
+    </section>
+);
 
-const ColourTab = () => {
-    return (
-        <div className="max-w-4xl space-y-10">
-            {COLOUR_GROUPS.map((group) => (
-                <Section key={group.label} label={group.label}>
-                    <div className="grid grid-cols-3 gap-3">
-                        {group.tokens.map(({ token, swatch }) => (
-                            <div
-                                key={token}
-                                className="border-surface-border bg-surface flex items-center gap-3 rounded-[10px] border p-3"
-                            >
-                                <div
-                                    className={twMerge(
-                                        "border-surface-border size-9 shrink-0 rounded-md border",
-                                        swatch
-                                    )}
-                                />
-                                <div className="flex min-w-0 flex-col">
-                                    <span className="text-text-primary truncate text-[12.5px]">
-                                        {token}
-                                    </span>
-                                    <span className="text-text-tertiary truncate font-mono text-[10px]">
-                                        {readTokenValue(token) || "—"}
-                                    </span>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </Section>
-            ))}
-        </div>
-    );
-};
-
-const TypeTab = () => {
-    return (
-        <div className="max-w-3xl space-y-10">
-            <Section label="Scale">
-                <div>
-                    {TYPE_SCALE.map((row) => (
-                        <div
-                            key={row.spec}
-                            className="border-b-layout-border flex items-baseline gap-6 border-b py-4"
-                        >
-                            <span className="text-text-disabled w-36 shrink-0 font-mono text-[10px]">
-                                {row.spec}
-                            </span>
-                            <span
-                                className={twMerge(
-                                    "text-text-primary flex-1",
-                                    row.className
-                                )}
-                            >
-                                Sample text 1234
-                            </span>
-                            <span className="text-text-tertiary hidden w-40 shrink-0 text-right font-mono text-[10px] sm:block">
-                                {row.usage}
-                            </span>
-                        </div>
-                    ))}
-                </div>
-            </Section>
-
-            <Section label="Families">
-                <div className="space-y-3">
-                    <p className="text-text-primary font-sans text-[19px]">
-                        IBM Plex Sans — headings, body and buttons
-                    </p>
-                    <p className="text-text-primary font-mono text-[15px] tracking-wide">
-                        IBM Plex Mono — labels, codes and metadata
-                    </p>
-                    <p className="text-text-primary font-[Plus_Jakarta_Sans] text-[17px]">
-                        Plus Jakarta Sans — the booth wordmark only
-                    </p>
-                </div>
-                <p className="text-text-tertiary text-[13px] leading-relaxed">
-                    Headings, descriptions and card copy are lowercase. Mono is
-                    reserved for labels, ticket codes and numerals — uppercase
-                    only on tags.
-                </p>
-            </Section>
-        </div>
-    );
-};
+// -- Tabs --
 
 const FoundationsTab = () => {
+    const { theme, toggleTheme } = useTheme();
+
     return (
-        <div className="max-w-3xl space-y-10">
-            <Section label="Spacing">
-                <div className="space-y-2">
-                    {SPACING_SCALE.map((step) => (
-                        <div key={step} className="flex items-center gap-4">
-                            <span className="text-text-disabled w-10 font-mono text-[10px] tabular-nums">
-                                {step}
-                            </span>
+        <div className="space-y-14">
+            <Group title="colour">
+                <Specimen
+                    name="theme"
+                    note="every token has a light and a dark value"
+                >
+                    <Button variant="secondary" onClick={toggleTheme}>
+                        switch to {theme === "light" ? "dark" : "light"}
+                    </Button>
+                </Specimen>
+                {COLOUR_GROUPS.map((group) => (
+                    <Specimen
+                        key={group.label}
+                        name={group.label}
+                        className="grid grid-cols-2 items-start gap-x-6 gap-y-4 sm:grid-cols-3"
+                    >
+                        {group.swatches.map((swatch) => (
                             <div
-                                className="bg-highlight h-3"
-                                style={{ width: step }}
-                            />
+                                key={swatch.token}
+                                className="flex min-w-0 items-center gap-3"
+                            >
+                                <span
+                                    className="border-hairline rounded-control size-9 shrink-0 border"
+                                    style={{
+                                        background: `var(--${swatch.token})`,
+                                    }}
+                                />
+                                <span className="min-w-0">
+                                    <span className="text-fg text-meta block truncate font-mono">
+                                        {swatch.token}
+                                    </span>
+                                    <span className="text-fg-muted text-meta block truncate">
+                                        {swatch.note}
+                                    </span>
+                                </span>
+                            </div>
+                        ))}
+                    </Specimen>
+                ))}
+                <Specimen
+                    name="team palette"
+                    note="tags and team icons only, never for status"
+                >
+                    {(ALL_CUSTOM_APP_COLORS as CustomAppColor[]).map(
+                        (color) => (
+                            <Tag key={color} color={color}>
+                                {color}
+                            </Tag>
+                        )
+                    )}
+                </Specimen>
+            </Group>
+
+            <Group title="type">
+                <Specimen
+                    name="bricolage grotesque"
+                    note="everything a person reads or presses"
+                    className="flex-col items-start gap-1"
+                >
+                    <p className="text-h2 type-heading">
+                        the ask, as it was said
+                    </p>
+                    <p className="text-fg-muted text-body measure">
+                        one variable family with weight, width and optical size
+                        axes. headings use type-heading (a touch narrower), the
+                        landing hero uses type-display.
+                    </p>
+                </Specimen>
+                <Specimen
+                    name="jetbrains mono"
+                    note="only what a machine wrote"
+                    className="flex-col items-start gap-1"
+                >
+                    <p className="text-body font-mono">
+                        ACM-104 ACME-375 fleet#412
+                    </p>
+                    <p className="text-fg-muted text-body measure">
+                        ticket keys, the tracker's keys, specs and code. never
+                        labels, navigation, buttons or percentages.
+                    </p>
+                </Specimen>
+                <Specimen
+                    name="scale"
+                    note="1.25 on a 14px body"
+                    className="flex-col items-stretch gap-0"
+                >
+                    {TYPE_SCALE.map((step) => (
+                        <div
+                            key={step.name}
+                            className="border-b-hairline flex items-baseline gap-4 border-b py-2.5 last:border-b-0"
+                        >
+                            <span className="text-fg-muted text-meta w-28 shrink-0 font-mono">
+                                {step.name}
+                            </span>
+                            <span className="text-fg-faint text-meta w-8 shrink-0 tabular-nums">
+                                {step.size}
+                            </span>
+                            <span
+                                className={cn(
+                                    "min-w-0 flex-1 truncate",
+                                    step.name
+                                )}
+                            >
+                                {step.role}
+                            </span>
                         </div>
                     ))}
-                </div>
-            </Section>
+                </Specimen>
+            </Group>
 
-            <Section label="Radius">
-                <div className="flex flex-wrap gap-5">
+            <Group title="shape and depth">
+                <Specimen
+                    name="radius"
+                    note="three radii and a pill, each one means something"
+                    className="items-start gap-6"
+                >
                     {RADII.map((radius) => (
-                        <div
-                            key={radius.label}
-                            className="flex flex-col items-center gap-2"
-                        >
+                        <div key={radius.name} className="w-36 space-y-2">
                             <div
-                                className={twMerge(
-                                    "border-surface-border bg-surface size-14 border",
-                                    radius.className
+                                className={cn(
+                                    "border-hairline-strong bg-surface h-14 border",
+                                    radius.name
                                 )}
                             />
-                            <span className="text-text-tertiary font-mono text-[10px]">
-                                {radius.label}
+                            <p className="text-fg text-meta font-mono">
+                                {radius.name}
+                            </p>
+                            <p className="text-fg-muted text-meta">
+                                {radius.px}px, {radius.means}
+                            </p>
+                        </div>
+                    ))}
+                </Specimen>
+                <Specimen
+                    name="elevation"
+                    note="borders everywhere, shadows only on things that float"
+                    className="items-start gap-6"
+                >
+                    <div className="w-44 space-y-2">
+                        <div className="border-hairline bg-surface rounded-card h-16 border" />
+                        <p className="text-fg-muted text-meta">
+                            cards and panels: a hairline, no shadow
+                        </p>
+                    </div>
+                    <div className="w-44 space-y-2">
+                        <div className="border-float-border bg-float-bg rounded-card shadow-float h-16 border" />
+                        <p className="text-fg-muted text-meta">
+                            shadow-float: popouts and toasts
+                        </p>
+                    </div>
+                    <div className="w-44 space-y-2">
+                        <div className="border-float-border bg-float-bg rounded-card shadow-dialog h-16 border" />
+                        <p className="text-fg-muted text-meta">
+                            shadow-dialog: popups and the palette
+                        </p>
+                    </div>
+                </Specimen>
+                <Specimen
+                    name="focus"
+                    note="tab into these: 2px ring, 2px offset, everywhere"
+                >
+                    <Button variant="secondary">a button</Button>
+                    <ClickableText onClick={() => {}}>
+                        a text link
+                    </ClickableText>
+                    <Checkbox label="a checkbox" />
+                </Specimen>
+            </Group>
+        </div>
+    );
+};
+
+const MaterialsTab = () => {
+    const stageRef = useRef<TranslateStageHandle>(null);
+
+    // each press remounts the swatches so their transition runs again
+    const [durationRun, setDurationRun] = useState<number>(0);
+
+    return (
+        <div className="space-y-14">
+            <Group title="paper and ink">
+                <Specimen
+                    name="the two materials"
+                    note="what a person said sits on paper. what booth made of it sits on ink."
+                    className="grid items-start gap-5 lg:grid-cols-2"
+                >
+                    <div className="space-y-2">
+                        <AskCard author="callum" source="slack" time="2m ago">
+                            the dashboard is <AskMark>broken on mobile</AskMark>{" "}
+                            and the export is slow with big datasets
+                        </AskCard>
+                        <MetaLabel>
+                            AskCard: surface-paper, rounded-card, 16px sans
+                        </MetaLabel>
+                    </div>
+                    <div className="space-y-2">
+                        <SpecCard
+                            id="ACM-104"
+                            title="fix dashboard layout on mobile"
+                            type="bug"
+                            priority="high"
+                            owner="@callum"
+                            status="needs_review"
+                            confidence={0.92}
+                            rationale="the ask names the dashboard and mobile together, and callum owns the dashboard routes in the knowledge base."
+                            actions={
+                                <>
+                                    <Button variant="primary" size="sm">
+                                        approve
+                                    </Button>
+                                    <Button variant="ghost" size="sm">
+                                        reject
+                                    </Button>
+                                </>
+                            }
+                        />
+                        <MetaLabel>
+                            SpecCard: surface-ink, grid-hairline,
+                            rounded-machine, mono
+                        </MetaLabel>
+                    </div>
+                </Specimen>
+                <Specimen
+                    name="surface-ink"
+                    note="inside it every token re-maps, so the same components work unchanged"
+                    className="items-stretch"
+                >
+                    <div className="surface-ink grid-hairline rounded-machine border-hairline-strong flex w-full flex-wrap items-center gap-3 border p-5">
+                        <Button variant="inverse" size="sm">
+                            inverse
+                        </Button>
+                        <Button variant="primary" size="sm">
+                            primary
+                        </Button>
+                        <Button variant="secondary" size="sm">
+                            secondary
+                        </Button>
+                        <Button variant="ghost" size="sm">
+                            ghost
+                        </Button>
+                        <StatusTag status="needs_review" />
+                        <StatusTag status="sent" />
+                        <StatusTag status="draft" />
+                        <PriorityTag priority="high" />
+                        <ConfidenceMeter value={0.55} threshold={0.75} />
+                        <KeyHint keys={["mod", "enter"]} />
+                    </div>
+                </Specimen>
+                <Specimen
+                    name="grid-hairline"
+                    note="a 24px hairline grid, on either material"
+                    className="grid gap-5 sm:grid-cols-2"
+                >
+                    <div className="surface-paper grid-hairline border-hairline rounded-card h-24 border" />
+                    <div className="surface-ink grid-hairline border-hairline-strong rounded-machine h-24 border" />
+                </Specimen>
+            </Group>
+
+            <Group title="motion">
+                <Specimen
+                    name="ask to spec"
+                    note="the one piece of choreography. it plays once and then holds still."
+                    className="flex-col items-stretch gap-4"
+                >
+                    <TranslateStage
+                        ref={stageRef}
+                        ask={
+                            <AskCard
+                                author="callum"
+                                source="slack"
+                                time="2m ago"
+                            >
+                                the dashboard is{" "}
+                                <AskMark step={0}>broken on mobile</AskMark> and
+                                the <AskMark step={1}>export is slow</AskMark>{" "}
+                                with <AskMark step={2}>big datasets</AskMark>
+                            </AskCard>
+                        }
+                        specs={[
+                            <SpecCard
+                                id="ACM-104"
+                                title="fix dashboard layout on mobile"
+                                type="bug"
+                                priority="high"
+                                owner="@callum"
+                                status="needs_review"
+                                confidence={0.92}
+                            />,
+                            <SpecCard
+                                id="ACM-105"
+                                title="investigate export performance on large datasets"
+                                type="perf"
+                                priority="medium"
+                                owner="@kacper"
+                                status="draft"
+                                confidence={0.88}
+                            />,
+                        ]}
+                    />
+                    <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => stageRef.current?.play()}
+                    >
+                        play again
+                    </Button>
+                </Specimen>
+                <Specimen
+                    name="durations"
+                    note="enter with ease-out, leave with ease-in at half the time"
+                    className="flex-col items-stretch gap-3"
+                >
+                    {DURATIONS.map((duration) => (
+                        <div
+                            key={duration.token}
+                            className="flex items-center gap-4"
+                        >
+                            <span className="text-fg-muted text-meta w-32 shrink-0 font-mono">
+                                {duration.token}
+                            </span>
+                            <span className="text-fg-faint text-meta w-12 shrink-0 tabular-nums">
+                                {duration.ms}ms
+                            </span>
+                            <span className="bg-hairline rounded-pill relative h-1 flex-1 overflow-hidden">
+                                <span
+                                    key={durationRun}
+                                    className="bg-brand absolute inset-y-0 left-0 w-full origin-left ease-out"
+                                    style={{
+                                        animation: `design-grow ${duration.ms}ms both`,
+                                    }}
+                                />
+                            </span>
+                            <span className="text-fg-muted text-meta hidden w-40 shrink-0 sm:block">
+                                {duration.use}
                             </span>
                         </div>
                     ))}
-                </div>
-            </Section>
+                    <style>{`@keyframes design-grow { from { transform: scaleX(0) } to { transform: scaleX(1) } }`}</style>
+                    <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => setDurationRun((run) => run + 1)}
+                    >
+                        play again
+                    </Button>
+                </Specimen>
+                <Specimen
+                    name="skeleton"
+                    note="a slow pulse while content loads, never a shimmer"
+                    className="grid items-start gap-5 sm:grid-cols-2"
+                >
+                    <div className="space-y-3">
+                        <Skeleton className="h-6 w-32" />
+                        <SkeletonText lines={3} />
+                    </div>
+                    <Panel>
+                        <SkeletonRow avatar />
+                        <SkeletonRow avatar />
+                    </Panel>
+                </Specimen>
+            </Group>
+        </div>
+    );
+};
 
-            <Section label="Sizes">
-                <div className="space-y-3 text-[13px]">
-                    <div className="flex items-center gap-4">
-                        <span className="text-text-tertiary w-40 shrink-0">
-                            34px control height
-                        </span>
-                        <div className="border-input-border h-8.5 w-40 rounded-[7px] border border-dashed" />
-                    </div>
-                    <div className="flex items-center gap-4">
-                        <span className="text-text-tertiary w-40 shrink-0">
-                            36px input height
-                        </span>
-                        <div className="border-input-border h-9 w-40 rounded-[7px] border border-dashed" />
-                    </div>
-                    <div className="flex items-center gap-4">
-                        <span className="text-text-tertiary w-40 shrink-0">
-                            1px hairline
-                        </span>
-                        <Divider className="flex-1" />
-                    </div>
-                </div>
-                <p className="text-text-tertiary text-[13px] leading-relaxed">
-                    Icons come from lucide-react at 13–16px. The topbar is 56px
-                    tall and the sidebar 212px wide, both set as css variables
-                    in App.css.
-                </p>
-            </Section>
+const StatusRow = ({ statuses }: { statuses: AnyStatus[] }) => (
+    <>
+        {statuses.map((status) => (
+            <StatusTag key={status} status={status} />
+        ))}
+    </>
+);
 
-            <Section label="Elevation">
-                <div className="flex flex-wrap gap-4">
-                    <div className="border-surface-border bg-surface text-text-tertiary flex size-28 items-center justify-center rounded-[10px] border font-mono text-[10px]">
-                        panel
-                    </div>
-                    <div className="bg-surface-raised border-popup-border text-text-tertiary flex size-28 items-center justify-center rounded-[9px] border font-mono text-[10px] shadow-xl">
-                        popout
-                    </div>
-                    <div className="bg-surface-raised border-popup-border text-text-tertiary flex size-28 items-center justify-center rounded-xl border font-mono text-[10px] shadow-2xl">
-                        popup
-                    </div>
+const StatusTab = () => (
+    <div className="space-y-14">
+        <Group title="five tones">
+            {ALL_STATUS_TONES.map((tone) => (
+                <Specimen key={tone} name={tone} note={TONE_NOTES[tone]}>
+                    <StatusDot tone={tone} />
+                    <StatusRow
+                        statuses={(
+                            [
+                                ...ALL_TICKET_STATUSES,
+                                ...ALL_REQUEST_STATUSES,
+                                ...CONNECTION_STATUSES,
+                            ] as AnyStatus[]
+                        ).filter(
+                            (status, index, all) =>
+                                toneOf(status) === tone &&
+                                all.indexOf(status) === index
+                        )}
+                    />
+                </Specimen>
+            ))}
+        </Group>
+
+        <Group title="by thing">
+            <Specimen name="tickets">
+                <StatusRow statuses={ALL_TICKET_STATUSES} />
+            </Specimen>
+            <Specimen name="requests">
+                <StatusRow statuses={ALL_REQUEST_STATUSES} />
+            </Specimen>
+            <Specimen name="connections">
+                <StatusRow statuses={CONNECTION_STATUSES} />
+                <StatusTag status="disconnected" label="not connected" />
+            </Specimen>
+            <Specimen
+                name="on ink"
+                note="the same component, inside a spec card"
+                className="items-stretch"
+            >
+                <div className="surface-ink rounded-machine border-hairline-strong flex w-full flex-wrap gap-3 border p-4">
+                    <StatusRow statuses={ALL_TICKET_STATUSES} />
                 </div>
-            </Section>
+            </Specimen>
+        </Group>
+
+        <Group title="beside status">
+            <Specimen
+                name="priority"
+                note="medium is neutral. amber is not a priority colour."
+            >
+                {ALL_TICKET_PRIORITIES.map((priority) => (
+                    <PriorityTag key={priority} priority={priority} />
+                ))}
+                {ALL_TICKET_PRIORITIES.map((priority) => (
+                    <PriorityFlag
+                        key={priority}
+                        priority={priority}
+                        size={14}
+                    />
+                ))}
+            </Specimen>
+            <Specimen
+                name="confidence"
+                note="amber once it drops below the approval threshold"
+            >
+                <ConfidenceMeter value={0.92} threshold={0.75} />
+                <ConfidenceMeter value={0.68} threshold={0.75} />
+                <ConfidenceMeter value={0.31} threshold={0.75} />
+            </Specimen>
+            <Specimen name="counts" note="amber only for things waiting on you">
+                <CountBadge>12</CountBadge>
+                <CountBadge variant="attention">3</CountBadge>
+            </Specimen>
+        </Group>
+    </div>
+);
+
+const ComponentsTab = () => {
+    const { toast } = useToast();
+
+    const [popup, setPopup] = useState<"popup" | "confirm" | "palette" | null>(
+        null
+    );
+    const [popoutOpen, setPopoutOpen] = useState<boolean>(false);
+    const popoutRef = useRef<HTMLDivElement>(null);
+    useClickOutside(popoutRef, () => setPopoutOpen(false));
+
+    const [loading, setLoading] = useState<boolean>(false);
+    const [title, setTitle] = useState<string>(
+        "export is slow on big datasets"
+    );
+    const [threshold, setThreshold] = useState<number>(75);
+    const [name, setName] = useState<string>("Acme Robotics");
+    const [chip, setChip] = useState<string>("bugs");
+
+    const runLoading = () => {
+        setLoading(true);
+        window.setTimeout(() => setLoading(false), 1400);
+    };
+
+    return (
+        <div className="space-y-14">
+            <Group title="actions">
+                <Specimen
+                    name="Button"
+                    note="one primary per screen. verb first, lowercase."
+                >
+                    <Button variant="primary">approve</Button>
+                    <Button variant="secondary">edit spec</Button>
+                    <Button variant="tonal">ask booth to revise</Button>
+                    <Button variant="ghost">cancel</Button>
+                    <Button variant="danger">discard request</Button>
+                    <Button variant="danger-ghost">remove</Button>
+                </Specimen>
+                <Specimen name="sizes">
+                    <Button variant="secondary">default, 36</Button>
+                    <Button variant="secondary" size="sm">
+                        sm, 32
+                    </Button>
+                    <Button variant="secondary" size="xs">
+                        xs, 28
+                    </Button>
+                </Specimen>
+                <Specimen name="states">
+                    <Button variant="primary" disabled>
+                        disabled
+                    </Button>
+                    <Button variant="secondary" disabled>
+                        disabled
+                    </Button>
+                    <Button
+                        variant="primary"
+                        loading={loading}
+                        onClick={runLoading}
+                    >
+                        {loading ? "sending" : "press to load"}
+                    </Button>
+                    <Button variant="primary">
+                        <PlusIcon size={15} className="-ml-1" />
+                        with an icon
+                    </Button>
+                    <Button variant="secondary">
+                        send
+                        <KeyHint keys={["mod", "enter"]} />
+                    </Button>
+                </Specimen>
+                <Specimen name="LinkButton, ClickableText, ClickableGroup">
+                    <LinkButton to="/design" variant="secondary">
+                        a link that looks like a button
+                    </LinkButton>
+                    <ClickableText onClick={() => {}}>
+                        reset to default
+                    </ClickableText>
+                    <ClickableGroup title="more">
+                        <EllipsisVerticalIcon size={16} />
+                    </ClickableGroup>
+                </Specimen>
+                <Specimen
+                    name="ActionBar"
+                    note="sticks to the bottom of the scroll area. shortcuts work when you are not typing."
+                    className="items-stretch"
+                >
+                    <div className="border-hairline rounded-card w-full overflow-hidden border">
+                        <div className="text-fg-muted text-small p-6">
+                            page content scrolls above the bar
+                        </div>
+                        <ActionBar
+                            meta={
+                                <>
+                                    <StatusTag status="needs_review" />
+                                    <span>3 drafts, 1 approved, 0 sent</span>
+                                </>
+                            }
+                            secondary={{
+                                label: "approve all",
+                                onClick: () =>
+                                    toast({ title: "approved 3 drafts" }),
+                            }}
+                            primary={{
+                                label: "send approved",
+                                keys: ["mod", "enter"],
+                                onClick: () =>
+                                    toast({
+                                        title: "sent 1 ticket to jira",
+                                        tone: "success",
+                                    }),
+                            }}
+                        />
+                    </div>
+                </Specimen>
+            </Group>
+
+            <Group title="forms">
+                <Specimen
+                    name="Input, Textarea, SearchBar"
+                    note="all take value for controlled use"
+                    className="grid items-start gap-4 sm:grid-cols-2"
+                >
+                    <Input
+                        label="organisation name"
+                        value={name}
+                        onChange={setName}
+                    />
+                    <Input
+                        label="disabled"
+                        defaultValue="acme.atlassian.net"
+                        disabled
+                    />
+                    <Textarea
+                        label="ticket template"
+                        placeholder="describe it the way you'd say it in slack"
+                        rows={3}
+                    />
+                    <SearchBar label="search" placeholder="search requests" />
+                </Specimen>
+                <Specimen
+                    name="Dropdown, MultiSelect"
+                    className="grid items-start gap-4 sm:grid-cols-2"
+                >
+                    <Dropdown
+                        label="assignee"
+                        options={DROPDOWN_OPTIONS}
+                        defaultValue="callum"
+                    />
+                    <MultiSelect
+                        label="members"
+                        options={DROPDOWN_OPTIONS.slice(1)}
+                        defaultValues={["callum", "maya"]}
+                    />
+                    <Dropdown
+                        size="sm"
+                        inlineLabel="owner"
+                        options={DROPDOWN_OPTIONS}
+                        defaultValue="any"
+                    />
+                </Specimen>
+                <Specimen
+                    name="DatePicker, TimePicker, CodeInput"
+                    className="grid items-start gap-4 sm:grid-cols-2"
+                >
+                    <DatePicker label="due" />
+                    <TimePicker label="at" />
+                    <CodeInput label="verification code" />
+                </Specimen>
+                <Specimen name="Checkbox, Toggle" className="gap-6">
+                    <Checkbox label="include rejected" defaultChecked />
+                    <Checkbox label="disabled" disabled />
+                    <Toggle label="send approved tickets automatically" />
+                    <Toggle label="on" defaultChecked />
+                    <Toggle label="disabled" disabled />
+                </Specimen>
+                <Specimen
+                    name="RadioGroup"
+                    className="grid items-start gap-6 sm:grid-cols-2"
+                >
+                    <RadioGroup
+                        label="tone"
+                        options={TONE_OPTIONS}
+                        defaultValue="neutral"
+                        boxed
+                    />
+                    <RadioGroup
+                        label="scope"
+                        options={[
+                            { label: "mine", value: "mine" },
+                            { label: "everyone's", value: "all" },
+                        ]}
+                        defaultValue="mine"
+                    />
+                </Specimen>
+                <Specimen
+                    name="Slider"
+                    note={`tickets booth is less than ${threshold}% sure about wait in the inbox`}
+                    className="items-stretch"
+                >
+                    <Slider
+                        containerClassName="w-full max-w-md"
+                        label="approval threshold"
+                        value={threshold}
+                        onChange={setThreshold}
+                        formatValue={(value) => `${value}%`}
+                    />
+                </Specimen>
+                <Specimen
+                    name="InlineEditText"
+                    note="click the title. enter saves, escape cancels."
+                    className="items-stretch"
+                >
+                    <InlineEditText
+                        className="text-h4 type-heading w-full"
+                        value={title}
+                        aria-label="request title"
+                        onSave={setTitle}
+                    />
+                </Specimen>
+                <Specimen name="FileUpload">
+                    <FileUpload label="attachments" />
+                </Specimen>
+            </Group>
+
+            <Group title="navigation">
+                <Specimen name="Navigator" note="activeLabel for URL-held tabs">
+                    <Navigator
+                        aria-label="example tabs"
+                        options={[
+                            {
+                                label: "needs review",
+                                count: 3,
+                                countVariant: "attention",
+                            },
+                            { label: "drafts" },
+                            { label: "approved" },
+                            { label: "rejected" },
+                        ]}
+                    />
+                </Specimen>
+                <Specimen name="SideNav" className="items-start">
+                    <SideNav
+                        className="w-48"
+                        aria-label="example sections"
+                        options={[
+                            { label: "terms", count: 12 },
+                            { label: "people", count: 5 },
+                            { label: "rules", count: 2 },
+                            { label: "sources" },
+                        ]}
+                    />
+                </Specimen>
+                <Specimen name="Breadcrumb, Chip, KeyHint">
+                    <Breadcrumb items={["knowledge", "people"]} />
+                    {["bugs", "features", "questions"].map((label) => (
+                        <Chip
+                            key={label}
+                            selected={chip === label}
+                            onClick={() => setChip(label)}
+                        >
+                            {label}
+                        </Chip>
+                    ))}
+                    <KeyHint keys={["mod", "k"]} />
+                    <KeyHint keys={["j"]} />
+                    <KeyHint keys={["esc"]} />
+                </Specimen>
+            </Group>
+
+            <Group title="people, teams and tools">
+                <Specimen name="UserAvatar, AvatarStack">
+                    <UserAvatar profile={PEOPLE[0]} size="lg" />
+                    <UserAvatar profile={PEOPLE[1]} />
+                    <UserAvatar profile={PEOPLE[2]} size="sm" />
+                    <UserAvatar profile={PEOPLE[3]} size="xs" />
+                    <UserAvatar profile={undefined} />
+                    <AvatarStack profiles={PEOPLE} />
+                </Specimen>
+                <Specimen name="TeamIcon, Tag, FactChip">
+                    <TeamIcon team={TEAM} />
+                    <TeamIcon team={TEAM} size="lg" />
+                    <Tag color="blue">backend</Tag>
+                    <Tag color="pink">design</Tag>
+                    <FactChip label="via" value="slack" />
+                    <FactChip label="mode" value="transcript" />
+                </Specimen>
+                <Specimen
+                    name="ProviderIcon"
+                    note="generic glyphs, the name always sits beside them"
+                    className="gap-x-5"
+                >
+                    {PROVIDERS.map((provider) => (
+                        <span
+                            key={provider}
+                            className="text-small flex items-center gap-2"
+                        >
+                            <ProviderIcon provider={provider} />
+                            {PROVIDER_LABELS[provider]}
+                        </span>
+                    ))}
+                </Specimen>
+                <Specimen name="AppLogo, BoothMark">
+                    <AppLogo />
+                    <BoothMark size={32} className="text-brand" />
+                    <BoothMark size={20} />
+                    <BoothMark size={16} className="text-fg-muted" />
+                    <MetaLabel>the mark holds at 16px</MetaLabel>
+                </Specimen>
+            </Group>
+
+            <Group title="containers">
+                <Specimen
+                    name="Card"
+                    note="a border, never a shadow"
+                    className="grid items-start gap-4 sm:grid-cols-2"
+                >
+                    <Card
+                        className="w-full"
+                        title="default"
+                        description="surface on paper, for anything self-contained."
+                    />
+                    <Card
+                        className="w-full"
+                        variant="muted"
+                        title="muted"
+                        description="sunken, for supporting notes."
+                    />
+                    <Card
+                        className="w-full"
+                        variant="tonal"
+                        title="tonal"
+                        description="mint, for something booth produced or wants you to see."
+                    />
+                    <Card
+                        className="w-full"
+                        variant="dashed"
+                        title="dashed"
+                        description="a slot waiting to be filled."
+                    />
+                </Specimen>
+                <Specimen name="Panel, PanelRow" className="items-stretch">
+                    <Panel
+                        title="requests"
+                        count={3}
+                        action={
+                            <Button variant="ghost" size="xs">
+                                view all
+                            </Button>
+                        }
+                    >
+                        <PanelRow onClick={() => {}} unread>
+                            <UserAvatar profile={PEOPLE[1]} />
+                            <span className="min-w-0 flex-1 truncate">
+                                checkout fails for saved cards on safari
+                            </span>
+                            <StatusTag status="needs_review" />
+                        </PanelRow>
+                        <PanelRow onClick={() => {}}>
+                            <UserAvatar profile={PEOPLE[2]} />
+                            <span className="min-w-0 flex-1 truncate">
+                                weekly sync transcript, 14 november
+                            </span>
+                            <StatusTag status="ready" />
+                        </PanelRow>
+                        <PanelRow onClick={() => {}}>
+                            <UserAvatar profile={PEOPLE[0]} />
+                            <span className="min-w-0 flex-1 truncate">
+                                add csv export to the audit log
+                            </span>
+                            <StatusTag status="sent" />
+                        </PanelRow>
+                    </Panel>
+                </Specimen>
+                <Specimen name="EmptyStateCard" className="items-stretch">
+                    <EmptyStateCard
+                        icon={<InboxIcon size={18} />}
+                        title="nothing needs your review"
+                        description="tickets booth is unsure about will wait here. you can lower the approval threshold in settings to see more of them."
+                        button={{
+                            label: "new request",
+                            onClick: () => {},
+                        }}
+                    />
+                </Specimen>
+                <Specimen
+                    name="Timeline, ProgressBar"
+                    className="grid items-start gap-6 sm:grid-cols-2"
+                >
+                    <Timeline>
+                        <TimelineItem
+                            avatar={
+                                <UserAvatar profile={PEOPLE[1]} size="sm" />
+                            }
+                            actor="maya"
+                            verb="approved"
+                            time="10:42"
+                        />
+                        <TimelineItem
+                            avatar={
+                                <UserAvatar profile={PEOPLE[0]} size="sm" />
+                            }
+                            actor="callum"
+                            verb="sent to jira"
+                            time="10:44"
+                            last
+                        >
+                            <p className="text-fg-muted text-small">
+                                link pending, the tracker has not returned its
+                                key yet.
+                            </p>
+                        </TimelineItem>
+                    </Timeline>
+                    <ProgressBar
+                        currentValue={2}
+                        targetValue={4}
+                        currentLabel="setting up booth"
+                        targetLabel="2 of 4"
+                    />
+                </Specimen>
+                <Specimen
+                    name="Disclosure, RationaleDisclosure"
+                    className="grid items-start gap-6 sm:grid-cols-2"
+                >
+                    <Disclosure label="add a logo">
+                        <Input label="logo url" placeholder="https://" />
+                    </Disclosure>
+                    <RationaleDisclosure summary="why booth chose this, 82%">
+                        the ask mentions the export and large datasets. kacper
+                        closed the last three export tickets, so booth routed it
+                        to him.
+                    </RationaleDisclosure>
+                </Specimen>
+                <Specimen name="Divider, LoadingSpinner, MetaLabel">
+                    <span className="w-24">
+                        <Divider />
+                    </span>
+                    <Divider direction="vertical" />
+                    <LoadingSpinner variant="bg" />
+                    <LoadingSpinner variant="btn-disabled" />
+                    <MetaLabel>sent 2 days ago</MetaLabel>
+                </Specimen>
+            </Group>
+
+            <Group title="floating layers">
+                <Specimen
+                    name="Popup, ConfirmPopup"
+                    note="native dialogs: focus is trapped, escape closes, focus returns"
+                >
+                    <Button
+                        variant="secondary"
+                        onClick={() => setPopup("popup")}
+                    >
+                        open a popup
+                    </Button>
+                    <Button
+                        variant="secondary"
+                        onClick={() => setPopup("confirm")}
+                    >
+                        open a confirmation
+                    </Button>
+                </Specimen>
+                <Specimen
+                    name="SearchPopup"
+                    note="the command palette. arrow keys, enter, escape."
+                >
+                    <Button
+                        variant="secondary"
+                        onClick={() => setPopup("palette")}
+                    >
+                        open the palette
+                        <KeyHint keys={["mod", "k"]} />
+                    </Button>
+                </Specimen>
+                <Specimen name="Popout">
+                    <div className="relative" ref={popoutRef}>
+                        <Button
+                            variant="secondary"
+                            onClick={() => setPopoutOpen((open) => !open)}
+                        >
+                            open a menu
+                        </Button>
+                        {popoutOpen && (
+                            <Popout xPos="right" yPos="bottom" title="ticket">
+                                <div className="flex flex-col p-1">
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        className="w-full justify-start px-2 font-normal"
+                                    >
+                                        <PencilIcon size={14} />
+                                        edit
+                                    </Button>
+                                    <Button
+                                        variant="danger-ghost"
+                                        size="sm"
+                                        className="w-full justify-start px-2 font-normal"
+                                    >
+                                        <TrashIcon size={14} />
+                                        delete
+                                    </Button>
+                                </div>
+                            </Popout>
+                        )}
+                    </div>
+                </Specimen>
+                <Specimen
+                    name="Toast"
+                    note="bottom left of the content, three at most, escape dismisses the newest"
+                >
+                    <Button
+                        variant="secondary"
+                        onClick={() => toast({ title: "saved your changes" })}
+                    >
+                        neutral
+                    </Button>
+                    <Button
+                        variant="secondary"
+                        onClick={() =>
+                            toast({
+                                title: "sent 2 tickets to jira",
+                                tone: "success",
+                            })
+                        }
+                    >
+                        success
+                    </Button>
+                    <Button
+                        variant="secondary"
+                        onClick={() =>
+                            toast({
+                                title: "approved 'fix dashboard layout'",
+                                tone: "attention",
+                                action: {
+                                    label: "undo",
+                                    onClick: () =>
+                                        toast({
+                                            title: "moved back to drafts",
+                                        }),
+                                },
+                            })
+                        }
+                    >
+                        with undo
+                    </Button>
+                    <Button
+                        variant="secondary"
+                        onClick={() =>
+                            toast({
+                                title: "couldn't approve that ticket",
+                                description:
+                                    "it was put back as a draft. check your connection and try again.",
+                                tone: "danger",
+                            })
+                        }
+                    >
+                        danger
+                    </Button>
+                </Specimen>
+            </Group>
+
+            {popup === "popup" && (
+                <Popup
+                    className="w-110"
+                    title="add a term"
+                    description="words your team uses that booth should understand"
+                    closePopup={() => setPopup(null)}
+                >
+                    <Input label="term" placeholder="the hub" autoFocus />
+                    <Textarea
+                        label="what it means"
+                        placeholder="the internal admin dashboard at hub.acme.dev"
+                        rows={3}
+                    />
+                    <Dropdown
+                        label="owned by"
+                        options={DROPDOWN_OPTIONS}
+                        placeholder="nobody in particular"
+                    />
+                    <PopupButtonsContainer className="sm:justify-end">
+                        <Button
+                            variant="secondary"
+                            className="w-full sm:w-max"
+                            onClick={() => setPopup(null)}
+                        >
+                            cancel
+                        </Button>
+                        <Button
+                            variant="primary"
+                            className="w-full sm:w-max"
+                            onClick={() => {
+                                setPopup(null);
+                                toast({ title: "added 'the hub'" });
+                            }}
+                        >
+                            add term
+                        </Button>
+                    </PopupButtonsContainer>
+                    <ClickableText
+                        onClick={() =>
+                            toast({
+                                title: "toasts stay visible above a popup",
+                            })
+                        }
+                    >
+                        show a toast from in here
+                    </ClickableText>
+                </Popup>
+            )}
+            {popup === "confirm" && (
+                <ConfirmPopup
+                    title="discard this request?"
+                    description="its 2 draft tickets are discarded with it. tickets already sent keep their links. this can't be undone."
+                    confirmLabel="discard request"
+                    danger
+                    onConfirm={() =>
+                        new Promise<void>((resolve) =>
+                            window.setTimeout(resolve, 900)
+                        )
+                    }
+                    closePopup={() => setPopup(null)}
+                />
+            )}
+            {popup === "palette" && (
+                <SearchPopup
+                    groups={[
+                        {
+                            label: "actions",
+                            options: [
+                                {
+                                    label: "new request",
+                                    value: "new",
+                                    shortcut: ["c"],
+                                    run: () =>
+                                        toast({ title: "ran: new request" }),
+                                },
+                                {
+                                    label: "switch theme",
+                                    value: "theme",
+                                    run: () =>
+                                        toast({ title: "ran: switch theme" }),
+                                },
+                            ],
+                        },
+                        {
+                            label: "go to",
+                            options: [
+                                { label: "requests", value: "/requests" },
+                                { label: "inbox", value: "/inbox" },
+                                { label: "sent", value: "/sent" },
+                                { label: "knowledge", value: "/knowledge" },
+                            ],
+                        },
+                    ]}
+                    onSelect={(option) =>
+                        toast({ title: `chose: ${option.label}` })
+                    }
+                    closePopup={() => setPopup(null)}
+                />
+            )}
         </div>
     );
 };
 
 const TAB_CONTENT: Record<Tab, ReactNode> = {
-    components: <ComponentsTab />,
-    colour: <ColourTab />,
-    type: <TypeTab />,
     foundations: <FoundationsTab />,
-    testing: <TestingTab />,
+    materials: <MaterialsTab />,
+    status: <StatusTab />,
+    components: <ComponentsTab />,
 };
 
 const DesignPage = () => {
-    usePageTitle("design library / booth");
+    usePageTitle("design / booth");
 
-    const [activeTab, setActiveTab] = useState<Tab>("components");
+    const [activeTab, setActiveTab] = useState<Tab>("foundations");
 
     return (
         <Page
-            title="Design library"
+            title="design"
             navigation={
                 <Navigator
-                    options={TAB_OPTIONS}
-                    defaultOptionLabel={activeTab}
+                    aria-label="design sections"
+                    options={TABS.map((tab) => ({ label: tab }))}
+                    activeLabel={activeTab}
                     onChange={(option) => setActiveTab(option.label as Tab)}
                 />
             }

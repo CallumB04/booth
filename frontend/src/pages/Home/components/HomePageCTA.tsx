@@ -1,48 +1,45 @@
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../../util/cn";
 import Button from "../../../components/Button/Button";
+import HomePageStartButton from "./HomePageStartButton";
+import { HOME_BUTTON_SIZE } from "./homeButton";
 
 interface HomePageCTAProps {
     className?: string;
 }
 
+// The page ends on the machine's material: one full-bleed band of ink with the
+// hairline grid, the only coloured band on the page
 const HomePageCTA = ({ className }: HomePageCTAProps) => {
     return (
-        <div
-            className={twMerge(
-                "home-cta-dots bg-surface-muted relative left-1/2 w-screen -translate-x-1/2 px-4 py-32",
-                className
-            )}
-        >
-            {/* Fade dots out behind the central content for readability */}
-            <div
-                className="pointer-events-none absolute inset-0"
-                style={{
-                    background:
-                        "radial-gradient(ellipse 60% 70% at 50% 50%, var(--surface-muted-color) 30%, transparent 80%)",
-                }}
-            />
-            <div className="relative mx-auto flex max-w-2xl flex-col items-center gap-6 text-center">
-                <h2 className="text-text-primary max-w-120 text-4xl font-medium tracking-tight sm:text-5xl lg:text-6xl">
-                    stop translating. start building.
-                </h2>
-                <p className="text-text-primary/80 text-lg">
-                    your engineers spend hours every week trying to decypher
-                    what other teams actually need. booth handles that part for
-                    them, so they can spend their time on building.
-                </p>
-                <div className="flex flex-wrap items-center justify-center gap-3 pt-4">
-                    <Button variant="primary" className="h-14 px-7 text-sm">
-                        Start for free
-                    </Button>
-                    <Button variant="secondary" className="h-14 px-7 text-sm">
-                        Book a demo
-                    </Button>
-                </div>
-                <div className="text-text-tertiary pt-2 font-mono text-xs">
-                    free for the first 10 users · no credit card needed
+        <section className={cn("surface-ink grid-hairline", className)}>
+            <div className="mx-auto w-full max-w-6xl px-5 py-24 sm:px-8 lg:py-28">
+                <div className="max-w-3xl">
+                    <h2 className="text-h1 sm:text-display lg:text-display-lg type-display">
+                        stop translating. start building.
+                    </h2>
+                    <p className="text-fg-muted text-lead mt-7 max-w-[56ch] text-pretty">
+                        your engineers spend hours every week trying to decipher
+                        what other teams actually need. booth handles that part
+                        for them, so they can spend their time on building.
+                    </p>
+                    <div className="mt-9 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+                        <HomePageStartButton
+                            variant="inverse"
+                            className="w-full sm:w-max"
+                        />
+                        <Button
+                            variant="ghost"
+                            className={cn(HOME_BUTTON_SIZE, "w-full sm:w-max")}
+                        >
+                            book a demo
+                        </Button>
+                    </div>
+                    <p className="text-fg-muted text-small mt-4">
+                        free for the first 10 users, no card needed
+                    </p>
                 </div>
             </div>
-        </div>
+        </section>
     );
 };
 

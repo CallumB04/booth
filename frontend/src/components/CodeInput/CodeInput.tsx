@@ -1,5 +1,6 @@
 import { useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
+import { INPUT_BASE } from "../Input/inputClasses";
 import InputLabel from "../Text/InputLabel";
 
 interface CodeInputProps {
@@ -83,7 +84,7 @@ const CodeInput = ({
     };
 
     return (
-        <div className={twMerge("space-y-input-label", containerClassName)}>
+        <div className={cn("space-y-input-label", containerClassName)}>
             {label && <InputLabel text={label} />}
             <div className="flex gap-2">
                 {digits.map((digit, index) => (
@@ -95,11 +96,13 @@ const CodeInput = ({
                         type="text"
                         inputMode="numeric"
                         value={digit}
+                        aria-label={`digit ${index + 1}`}
                         disabled={disabled}
                         onChange={(event) => handleChange(index, event)}
                         onKeyDown={(event) => handleKeyDown(index, event)}
-                        className={twMerge(
-                            "input-default h-13 w-11 px-0 text-center text-[20px] font-semibold tabular-nums",
+                        className={cn(
+                            INPUT_BASE,
+                            "text-h4 h-13 w-11 px-0 text-center font-mono font-medium tabular-nums",
                             className
                         )}
                     />

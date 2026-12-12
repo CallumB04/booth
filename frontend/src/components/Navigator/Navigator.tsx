@@ -1,58 +1,70 @@
-import { useCallback, useEffect, useState } from "react";
-import { twMerge } from "tailwind-merge";
+import { useState, type KeyboardEvent, type ReactNode } from "react";
+import { cn } from "../../util/cn";
 import NavigatorItem from "./NavigatorItem";
 
 export type NavigatorOption = {
-    label: string;
+    label: string; // also the key, keep it unique within one Navigator
+    count?: number; // badge after the label, never fold a count into the label
+    countVariant?: "neutral" | "attention";
+    trailing?: ReactNode;
     onClick?: () => void;
 };
 
 interface NavigatorProps {
     className?: string;
     options: NavigatorOption[];
+    activeLabel?: string; // controlled, e.g. from a URL search param
     defaultOptionLabel?: string;
+    "aria-label"?: string;
     onChange?: (option: NavigatorOption) => void;
 }
 
+// Segmented control for switching between views of the same page
 const Navigator = ({
     className,
     options,
+    activeLabel,
     defaultOptionLabel,
+    "aria-label": ariaLabel,
     onChange,
 }: NavigatorProps) => {
-    // set highlighted option by default or when inputs change
-    const resolveOption = (optionLabel?: string): NavigatorOption => {
-        if (optionLabel) {
-            const matched = options.find((o) => o.label === optionLabel);
-            if (matched) return matched;
-        }
+    const [internalLabel, setInternalLabel] = useState<string | undefined>(
+        defaultOptionLabel
+    );
 
-        return options[0];
+    // falls back to the first option when the label matches nothing
+    const currentLabel = activeLabel ?? internalLabel;
+    const activeOption =
+        options.find((o) => o.label === currentLabel) ?? options[0];
+
+    const select = (option: NavigatorOption) => {
+        setInternalLabel(option.label);
+        if (option.onClick) option.onClick();
+        if (onChange) onChange(option);
     };
 
-    // current highlighted option, defaults to first option if none provided
-    const [activeOption, setActiveOption] = useState<NavigatorOption>(
-        resolveOption(defaultOptionLabel)
-    );
+    // arrow keys move between tabs, as a tablist should
+    const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        event.preventDefault();
 
-    // update state if options or default option changes
-    useEffect(() => {
-        setActiveOption((prev) => resolveOption(prev.label));
-    }, [options, defaultOptionLabel]);
+        const index = options.indexOf(activeOption);
+        const step = event.key === "ArrowRight" ? 1 : -1;
+        const next = options[(index + step + options.length) % options.length];
+        select(next);
 
-    const handleOptionClick = useCallback(
-        (option: NavigatorOption) => {
-            setActiveOption(option);
-            if (option.onClick) option.onClick();
-            if (onChange) onChange(option);
-        },
-        [onChange]
-    );
+        const tabs =
+            event.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]');
+        tabs[options.indexOf(next)]?.focus();
+    };
 
     return (
         <div
-            className={twMerge(
-                "border-input-border bg-background flex h-9.5 w-max items-center gap-0.5 rounded-[7px] border p-0.75",
+            role="tablist"
+            aria-label={ariaLabel}
+            onKeyDown={handleKeyDown}
+            className={cn(
+                "border-hairline bg-surface-sunken rounded-control flex h-9 w-max items-center gap-0.5 border p-0.5 max-sm:h-10",
                 className
             )}
         >
@@ -61,7 +73,7 @@ const Navigator = ({
                     key={o.label}
                     option={o}
                     active={o === activeOption}
-                    onClick={() => handleOptionClick(o)}
+                    onClick={() => select(o)}
                 />
             ))}
         </div>

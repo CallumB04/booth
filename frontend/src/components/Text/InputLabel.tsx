@@ -1,20 +1,22 @@
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 
 interface InputLabelProps {
     className?: string;
     text: string;
+    htmlFor?: string; // id of the control this labels
 }
 
-const InputLabel = ({ className, text }: InputLabelProps) => {
+const InputLabel = ({ className, text, htmlFor }: InputLabelProps) => {
     return (
-        <p
-            className={twMerge(
-                "text-text-tertiary font-mono text-[10px] tracking-[0.11em] uppercase",
+        <label
+            htmlFor={htmlFor}
+            className={cn(
+                "text-fg-muted text-small block w-max lowercase",
                 className
             )}
         >
             {text}
-        </p>
+        </label>
     );
 };
 

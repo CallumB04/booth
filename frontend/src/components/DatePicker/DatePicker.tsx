@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 import { ChevronLeftIcon, ChevronRightIcon, CalendarIcon } from "lucide-react";
+import { INPUT_BASE } from "../Input/inputClasses";
 import InputLabel from "../Text/InputLabel";
 import Popout from "../Popout/Popout";
 import useClickOutside from "../../hooks/useClickOutside";
@@ -98,7 +99,7 @@ const DatePicker = ({
     };
 
     return (
-        <div className={twMerge("space-y-input-label", containerClassName)}>
+        <div className={cn("space-y-input-label", containerClassName)}>
             {label && <InputLabel text={label} />}
             <div ref={containerRef} className="relative w-full">
                 {/* Date picker element */}
@@ -106,29 +107,30 @@ const DatePicker = ({
                     type="button"
                     disabled={disabled}
                     onClick={() => setIsOpen((prev) => !prev)}
-                    className={twMerge(
-                        "input-default flex w-full cursor-pointer items-center gap-2.5 p-2 text-left tabular-nums disabled:cursor-not-allowed",
+                    className={cn(
+                        INPUT_BASE,
+                        "flex cursor-pointer items-center gap-2.5 text-left tabular-nums",
                         className
                     )}
                 >
                     {inlineLabel && (
-                        <span className="text-text-disabled shrink-0 font-mono text-[11px] lowercase">
+                        <span className="text-fg-faint shrink-0 lowercase">
                             {inlineLabel}
                         </span>
                     )}
                     <span
-                        className={twMerge(
-                            "min-w-0 flex-1 truncate font-sans",
-                            !currentValue && "text-text-disabled"
+                        className={cn(
+                            "min-w-0 flex-1 truncate",
+                            !currentValue && "text-fg-disabled"
                         )}
                     >
                         {currentValue
                             ? formatDate(currentValue)
-                            : (placeholder ?? "Choose a date...")}
+                            : (placeholder ?? "choose a date")}
                     </span>
                     <CalendarIcon
                         size={16}
-                        className="text-text-secondary shrink-0"
+                        className="text-fg-muted shrink-0"
                     />
                 </button>
 
@@ -138,18 +140,19 @@ const DatePicker = ({
                         xPos="right"
                         yPos="bottom"
                         title={label ?? inlineLabel}
-                        className={twMerge("w-72 p-3", menuClassName)}
+                        className={cn("w-72 p-3", menuClassName)}
                     >
                         {/* Month header */}
                         <div className="flex items-center justify-between">
                             <button
                                 type="button"
+                                aria-label="previous month"
                                 onClick={() => setMonth(addMonths(month, -1))}
-                                className="text-text-secondary hover:bg-surface-hover hover:text-text-primary flex size-8 cursor-pointer items-center justify-center rounded-lg transition-colors"
+                                className="text-fg-muted hover:bg-surface-hover hover:text-fg rounded-control flex size-8 cursor-pointer items-center justify-center transition-colors"
                             >
                                 <ChevronLeftIcon size={16} />
                             </button>
-                            <span className="text-text-primary text-[13px] font-semibold">
+                            <span className="text-fg text-small font-medium lowercase">
                                 {month.toLocaleDateString("en-GB", {
                                     month: "long",
                                     year: "numeric",
@@ -157,8 +160,9 @@ const DatePicker = ({
                             </span>
                             <button
                                 type="button"
+                                aria-label="next month"
                                 onClick={() => setMonth(addMonths(month, 1))}
-                                className="text-text-secondary hover:bg-surface-hover hover:text-text-primary flex size-8 cursor-pointer items-center justify-center rounded-lg transition-colors"
+                                className="text-fg-muted hover:bg-surface-hover hover:text-fg rounded-control flex size-8 cursor-pointer items-center justify-center transition-colors"
                             >
                                 <ChevronRightIcon size={16} />
                             </button>
@@ -168,7 +172,7 @@ const DatePicker = ({
                             {WEEKDAYS.map((weekday, index) => (
                                 <span
                                     key={index}
-                                    className="text-text-disabled flex h-6 items-center justify-center font-mono text-[10px] tracking-[0.04em] lowercase"
+                                    className="text-fg-disabled text-meta flex h-6 items-center justify-center lowercase"
                                 >
                                     {weekday}
                                 </span>
@@ -182,13 +186,13 @@ const DatePicker = ({
                                         key={index}
                                         type="button"
                                         onClick={() => handleSelect(date)}
-                                        className={twMerge(
-                                            "text-text-primary hover:bg-surface-hover flex h-8 cursor-pointer items-center justify-center rounded-lg text-[12.5px] tabular-nums transition-colors",
+                                        className={cn(
+                                            "text-fg hover:bg-surface-hover rounded-control text-small flex h-8 cursor-pointer items-center justify-center tabular-nums transition-colors",
                                             isSameDay(date, today) &&
-                                                "text-highlight-bright",
+                                                "text-forest-text",
                                             currentValue &&
                                                 isSameDay(date, currentValue) &&
-                                                "bg-highlight text-highlight-on hover:bg-highlight-hover font-semibold"
+                                                "bg-forest text-on-forest hover:bg-forest-hover font-medium"
                                         )}
                                     >
                                         {date.getDate()}

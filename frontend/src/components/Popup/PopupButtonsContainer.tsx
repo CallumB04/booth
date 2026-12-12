@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 
 interface PopupButtonsContainerProps {
     className?: string;
@@ -12,7 +12,7 @@ const PopupButtonsContainer = ({
 }: PopupButtonsContainerProps) => {
     return (
         <span
-            className={twMerge(
+            className={cn(
                 "flex w-full flex-col-reverse gap-x-2 gap-y-3 sm:flex-row",
                 className
             )}

@@ -1,43 +1,35 @@
-import { useMemo } from "react";
-import { twMerge } from "tailwind-merge";
-import type { TicketStatus } from "../../api/tickets";
+import { cn } from "../../util/cn";
 import StatusDot from "../StatusDot/StatusDot";
+import {
+    statusLabel,
+    toneOf,
+    TONE_CLASSES,
+    type AnyStatus,
+} from "../../constants/status";
 
 interface StatusTagProps {
     className?: string;
-    status: TicketStatus;
+    status: AnyStatus; // a ticket, request or connection status
+    label?: string; // overrides the status word, e.g. "not connected"
 }
 
-// Ticket status shown as a dot plus its label, pairs with PriorityTag
-const StatusTag = ({ className, status }: StatusTagProps) => {
-    const colorClasses = useMemo(() => {
-        switch (status) {
-            case "resolved":
-                return "bg-ticket-resolved/12 text-ticket-resolved";
-            case "in-progress":
-                return "bg-ticket-in-progress/12 text-ticket-in-progress";
-            case "todo":
-                return "bg-ticket-todo/12 text-ticket-todo";
-            case "unassigned":
-                return "bg-ticket-unassigned/12 text-ticket-unassigned";
-            case "paused":
-                return "bg-ticket-paused/12 text-ticket-paused";
-            case "cancelled":
-                return "bg-ticket-cancelled/12 text-ticket-cancelled";
-        }
-    }, [status]);
+// Status as a dot and its label. Tickets, requests and connections all draw
+// from the same five tones, see constants/status.ts.
+const StatusTag = ({ className, status, label }: StatusTagProps) => {
+    const tone = toneOf(status);
 
     return (
-        <div
-            className={twMerge(
-                "flex h-6 w-max items-center gap-1.5 rounded-[5px] px-2.5 font-mono text-[10px] lowercase",
-                colorClasses,
+        <span
+            className={cn(
+                "rounded-control text-small flex h-6 w-max items-center gap-1.5 border px-2 font-sans whitespace-nowrap lowercase",
+                TONE_CLASSES[tone].text,
+                TONE_CLASSES[tone].fill,
                 className
             )}
         >
-            <StatusDot status={status} className="size-[5px]" />
-            {status}
-        </div>
+            <StatusDot tone={tone} />
+            {label ?? statusLabel(status)}
+        </span>
     );
 };
 
