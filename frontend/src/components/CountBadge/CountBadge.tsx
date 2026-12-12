@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 
-type CountBadgeVariant = "highlight" | "warning" | "neutral";
+type CountBadgeVariant = "neutral" | "attention";
 
 interface CountBadgeProps {
     className?: string;
@@ -9,20 +9,20 @@ interface CountBadgeProps {
     variant?: CountBadgeVariant;
 }
 
-// Small mono count sitting beside a heading or a nav item
+// Small count beside a heading or a nav item. "attention" is amber and is
+// only for things waiting on a human, counts are never green.
 const CountBadge = ({
     className,
     children,
-    variant = "highlight",
+    variant = "neutral",
 }: CountBadgeProps) => {
     return (
         <span
-            className={twMerge(
-                "flex h-4 min-w-4.5 items-center justify-center rounded-[4px] px-1.5 font-mono text-[9.5px] tabular-nums",
-                variant === "highlight" &&
-                    "bg-highlight/14 text-highlight-soft",
-                variant === "warning" && "bg-warning/14 text-warning",
-                variant === "neutral" && "bg-surface-hover text-text-secondary",
+            className={cn(
+                "rounded-pill text-meta flex h-4.5 min-w-5 items-center justify-center px-1.5 font-medium tabular-nums",
+                variant === "neutral" && "bg-surface-hover text-fg-muted",
+                variant === "attention" &&
+                    "bg-attention-tint text-attention-text",
                 className
             )}
         >

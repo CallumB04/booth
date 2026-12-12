@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 
 interface ChipProps {
     className?: string;
@@ -21,14 +21,15 @@ const Chip = ({
         <button
             type="button"
             disabled={disabled}
+            aria-pressed={selected ?? false}
             onClick={onClick}
-            className={twMerge(
-                "flex h-9.5 w-max items-center gap-1.5 rounded-full border px-3.5 font-mono text-[11px] lowercase transition-colors select-none",
+            className={cn(
+                "rounded-pill text-small flex h-8 w-max items-center gap-1.5 border px-3 lowercase transition-colors duration-(--dur-instant) select-none",
                 selected
-                    ? "bg-text-display border-text-display text-background"
-                    : "border-input-border text-text-secondary hover:border-input-border-hover hover:text-text-primary bg-transparent",
+                    ? "bg-ink border-ink text-fg-on-ink"
+                    : "border-control-border text-fg-muted hover:border-control-border-hover hover:text-fg bg-transparent",
                 disabled
-                    ? "border-btn-secondary-disabled-border bg-btn-secondary-disabled-bg text-text-disabled hover:border-btn-secondary-disabled-border hover:text-text-disabled cursor-not-allowed"
+                    ? "border-control-disabled-border bg-control-disabled-bg text-fg-disabled hover:border-control-disabled-border hover:text-fg-disabled cursor-not-allowed"
                     : "cursor-pointer",
                 className
             )}

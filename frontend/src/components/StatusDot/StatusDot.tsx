@@ -1,35 +1,20 @@
-import { twMerge } from "tailwind-merge";
-import type { TicketStatus } from "../../api/tickets";
-import { useMemo } from "react";
+import { cn } from "../../util/cn";
+import { TONE_CLASSES, type StatusTone } from "../../constants/status";
 
 interface StatusDotProps {
     className?: string;
-    status: TicketStatus;
+    tone: StatusTone; // from toneOf(status)
 }
 
-const StatusDot = ({ className, status }: StatusDotProps) => {
-    const colorClass = useMemo(() => {
-        switch (status) {
-            case "resolved":
-                return "bg-ticket-resolved";
-            case "in-progress":
-                return "bg-ticket-in-progress";
-            case "todo":
-                return "bg-ticket-todo";
-            case "unassigned":
-                return "bg-ticket-unassigned";
-            case "paused":
-                return "bg-ticket-paused";
-            case "cancelled":
-                return "bg-ticket-cancelled";
-        }
-    }, [status]);
-
+// The marker in front of a status. A hollow ring for anything still open, a
+// solid dot for everything else.
+const StatusDot = ({ className, tone }: StatusDotProps) => {
     return (
-        <div
-            className={twMerge(
-                "size-[5px] shrink-0 rounded-full",
-                colorClass,
+        <span
+            aria-hidden="true"
+            className={cn(
+                "rounded-pill block size-1.5 shrink-0",
+                TONE_CLASSES[tone].dot,
                 className
             )}
         />

@@ -1,13 +1,15 @@
-import type { ReactNode } from "react";
-import { twMerge } from "tailwind-merge";
+import type { MouseEvent, ReactNode } from "react";
+import { cn } from "../../util/cn";
+import LoadingSpinner from "../LoadingSpinner/LoadingSpinner";
 
 export type ButtonVariant =
-    | "primary"
-    | "secondary"
-    | "accent"
-    | "danger"
-    | "secondary-transparent"
-    | "danger-transparent";
+    | "primary" // forest fill, one per screen
+    | "secondary" // quiet bordered default
+    | "tonal" // mint tint, for booth's own actions
+    | "ghost" // no border until hovered
+    | "danger" // outlined, never filled
+    | "danger-ghost"
+    | "inverse"; // light on ink, for use inside surface-ink
 
 export type ButtonSize = "default" | "sm" | "xs";
 
@@ -15,65 +17,82 @@ interface ButtonProps {
     className?: string;
     variant: ButtonVariant;
     size?: ButtonSize;
+    type?: "button" | "submit";
     children: ReactNode;
     disabled?: boolean;
-    onClick?: () => void;
+    loading?: boolean; // shows a spinner and blocks clicks
+    autoFocus?: boolean; // takes focus when its popup opens
+    title?: string;
+    tabIndex?: number;
+    "aria-label"?: string;
+    onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
 }
 
-const getSizeClasses = (size: ButtonSize) => {
-    switch (size) {
-        case "default":
-            return "h-9.5 gap-2 rounded-[7px] px-3.5 text-[12.5px]";
-        case "sm":
-            return "h-7.5 gap-1.5 rounded-md px-3 text-[12px]";
-        case "xs":
-            return "h-6.5 gap-1.5 rounded-md px-2.5 font-mono text-[10.5px]";
-    }
+const SIZE_CLASSES: Record<ButtonSize, string> = {
+    default: "h-9 gap-2 px-3.5 text-small",
+    sm: "h-8 gap-1.5 px-3 text-small",
+    xs: "h-7 gap-1.5 px-2.5 text-meta",
 };
+
+const VARIANT_CLASSES: Record<ButtonVariant, string> = {
+    primary: "bg-forest text-on-forest hover:bg-forest-hover",
+    secondary:
+        "bg-control-bg border-control-border text-fg hover:bg-surface-hover hover:border-control-border-hover",
+    tonal: "bg-mint text-forest-text hover:bg-mint-strong",
+    ghost: "text-fg-muted hover:bg-surface-hover hover:text-fg",
+    danger: "border-danger-text/30 text-danger-text hover:bg-danger-tint",
+    "danger-ghost": "text-danger-text hover:bg-danger-tint",
+    inverse: "bg-fg-on-ink text-ink hover:bg-fg-on-ink/88",
+};
+
+const isBordered = (variant: ButtonVariant) =>
+    variant === "secondary" || variant === "danger";
 
 const Button = ({
     className,
     variant,
     size = "default",
+    type = "button",
     children,
     disabled,
+    loading,
+    autoFocus,
+    title,
+    tabIndex,
+    "aria-label": ariaLabel,
     onClick,
 }: ButtonProps) => {
+    const isInactive = disabled || loading;
+
     return (
         <button
-            className={twMerge(
-                "flex w-max items-center justify-center border border-transparent font-sans transition-colors",
-                getSizeClasses(size),
-                // Flat solid accent, the one filled control on any screen
-                variant === "primary" &&
-                    (disabled
-                        ? "bg-btn-primary-disabled text-btn-primary-disabled-text"
-                        : "bg-btn-primary text-btn-primary-text hover:bg-btn-primary-hover font-medium"),
-                // Quiet bordered default, used for everything alongside it
-                variant === "secondary" &&
-                    (disabled
-                        ? "bg-btn-secondary-disabled-bg text-text-disabled border-btn-secondary-disabled-border"
-                        : "bg-btn-secondary-bg border-input-border text-text-primary hover:border-input-border-hover hover:bg-surface-hover"),
-                // Tinted accent, for agent actions that shouldn't shout
-                variant === "accent" &&
-                    (disabled
-                        ? "bg-btn-primary-disabled text-btn-primary-disabled-text"
-                        : "bg-highlight/10 border-highlight/26 text-highlight-soft hover:bg-highlight/16 font-semibold"),
-                // Outlined danger, never filled
-                variant === "danger" &&
-                    (disabled
-                        ? "bg-btn-secondary-disabled-bg text-text-disabled border-btn-secondary-disabled-border"
-                        : "border-danger/28 text-danger hover:bg-danger/8"),
-                variant === "secondary-transparent" &&
-                    "text-text-secondary hover:bg-surface-hover hover:text-text-primary",
-                variant === "danger-transparent" &&
-                    "text-danger/80 hover:text-danger hover:bg-danger/8",
-                disabled ? "cursor-not-allowed" : "cursor-pointer",
+            type={type}
+            className={cn(
+                // every size grows to a 40px target on a phone, where it is
+                // pressed with a thumb rather than a pointer
+                "rounded-control flex w-max shrink-0 items-center justify-center border border-transparent font-medium whitespace-nowrap transition-colors duration-(--dur-instant) select-none max-sm:min-h-10",
+                SIZE_CLASSES[size],
+                isInactive
+                    ? cn(
+                          "text-fg-disabled cursor-not-allowed",
+                          variant !== "ghost" &&
+                              variant !== "danger-ghost" &&
+                              "bg-control-disabled-bg",
+                          isBordered(variant) &&
+                              "border-control-disabled-border"
+                      )
+                    : cn("cursor-pointer", VARIANT_CLASSES[variant]),
                 className
             )}
-            disabled={disabled}
+            disabled={isInactive}
+            aria-busy={loading || undefined}
+            data-autofocus={autoFocus || undefined}
+            aria-label={ariaLabel}
+            title={title}
+            tabIndex={tabIndex}
             onClick={onClick}
         >
+            {loading && <LoadingSpinner variant="btn-disabled" />}
             {children}
         </button>
     );

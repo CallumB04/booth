@@ -1,15 +1,16 @@
 import { useRef, useState, type ReactNode } from "react";
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import InputLabel from "../Text/InputLabel";
 import DropdownInlineLabel from "./DropdownInlineLabel";
 import Popout from "../Popout/Popout";
 import useClickOutside from "../../hooks/useClickOutside";
+import { INPUT_BASE, INPUT_SMALL } from "../Input/inputClasses";
 
 export type DropdownOption = {
     label: string;
     value: string;
-    description?: string; // optional secondary line (e.g. "free · 8 users")
+    description?: string; // optional secondary line (e.g. "free, 8 seats")
     icon?: ReactNode; // optional leading element (e.g. avatar / logo / icon)
 };
 
@@ -21,9 +22,11 @@ interface DropdownProps {
     menuClassName?: string; // classes for the open options menu
     options: DropdownOption[];
     label?: string; // standard label, sits above the dropdown
-    inlineLabel?: string; // mono key inside the trigger instead, for filters
+    inlineLabel?: string; // quiet key inside the trigger instead, for filters
+    stackedLabel?: string; // key above the value in a borderless cell, for a row of fields
     size?: DropdownSize;
     placeholder?: string;
+    value?: string; // controlled, takes over from the internal selection
     defaultValue?: string; // initially selected value, placeholder shown if empty
     disabled?: boolean;
     onChange?: (value: string) => void;
@@ -36,24 +39,27 @@ const Dropdown = ({
     options,
     label,
     inlineLabel,
+    stackedLabel,
     size = "default",
     placeholder,
+    value,
     defaultValue,
     disabled,
     onChange,
 }: DropdownProps) => {
-    const [currentValue, setCurrentValue] = useState<string>(
+    const [internalValue, setInternalValue] = useState<string>(
         defaultValue ?? ""
     );
     const [isOpen, setIsOpen] = useState<boolean>(false);
 
+    const currentValue = value ?? internalValue;
     const selectedOption = options.find((o) => o.value === currentValue);
 
     const containerRef = useRef<HTMLDivElement>(null);
     useClickOutside(containerRef, () => setIsOpen(false)); // close when click outside
 
     const handleSelect = (option: DropdownOption) => {
-        setCurrentValue(option.value);
+        setInternalValue(option.value);
         setIsOpen(false);
 
         // send new value to parent component
@@ -62,11 +68,12 @@ const Dropdown = ({
         }
     };
 
-    const isSmall = size === "sm";
+    const isStacked = stackedLabel !== undefined;
+    const isSmall = size === "sm" && !isStacked;
 
     return (
         <div
-            className={twMerge(
+            className={cn(
                 "space-y-input-label",
                 isSmall && "w-max space-y-0",
                 containerClassName
@@ -75,62 +82,68 @@ const Dropdown = ({
             {label && <InputLabel text={label} />}
             <div
                 ref={containerRef}
-                className={twMerge("relative w-full", isSmall && "w-max")}
+                className={cn("relative w-full", isSmall && "w-max")}
+                onKeyDown={(e) => {
+                    if (e.key === "Escape" && isOpen) {
+                        e.stopPropagation();
+                        setIsOpen(false);
+                    }
+                }}
             >
                 {/* Dropdown Element */}
                 <button
                     type="button"
                     disabled={disabled}
+                    aria-haspopup="listbox"
+                    aria-expanded={isOpen}
                     onClick={() => setIsOpen((prev) => !prev)}
-                    className={twMerge(
-                        "flex cursor-pointer items-center text-left disabled:cursor-not-allowed",
-                        // Compact filter build its own styling - layering it over
-                        // input-default loses, since that class wins on specificity
-                        isSmall
-                            ? "border-input-border hover:border-input-border-hover bg-surface-raised text-text-primary h-9.5 w-max gap-1.5 rounded-[7px] border px-3 font-mono text-[11px] transition-colors"
-                            : "input-default w-full gap-2 p-2",
+                    className={cn(
+                        INPUT_BASE,
+                        "flex cursor-pointer items-center gap-2 text-left max-sm:min-h-10",
+                        isSmall && cn(INPUT_SMALL, "w-max gap-1.5"),
+                        isStacked &&
+                            "text-small hover:bg-surface-hover h-auto min-h-11 items-end gap-1 border-transparent bg-transparent px-2 py-1.5 hover:border-transparent focus-visible:border-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:border-transparent disabled:bg-transparent disabled:hover:bg-transparent",
                         !isSmall &&
                             selectedOption?.description &&
-                            "h-auto! py-1.5",
+                            "h-auto py-1.5",
                         className
                     )}
                 >
-                    {inlineLabel && (
-                        <DropdownInlineLabel
-                            className={
-                                isSmall ? "text-[10.5px]" : "text-[11px]"
-                            }
-                            text={inlineLabel}
-                        />
-                    )}
+                    {inlineLabel && <DropdownInlineLabel text={inlineLabel} />}
                     {selectedOption?.icon}
                     <span
-                        className={twMerge(
+                        className={cn(
                             "flex min-w-0 flex-col",
-                            isSmall ? "shrink-0" : "flex-1"
+                            isSmall ? "shrink-0" : isStacked ? "" : "flex-1"
                         )}
                     >
+                        {isStacked && (
+                            <span className="text-fg-faint text-meta truncate lowercase">
+                                {stackedLabel}
+                            </span>
+                        )}
                         <span
-                            className={twMerge(
+                            className={cn(
                                 "truncate",
-                                isSmall ? "lowercase" : "font-sans",
-                                !selectedOption && "text-text-disabled"
+                                isSmall && "lowercase",
+                                !selectedOption && "text-fg-disabled"
                             )}
                         >
                             {selectedOption?.label ??
                                 placeholder ??
-                                "Choose an option..."}
+                                "choose an option"}
                         </span>
-                        {selectedOption?.description && (
-                            <span className="text-text-disabled truncate text-[11px] tracking-normal">
+                        {selectedOption?.description && !isStacked && (
+                            <span className="text-fg-faint text-meta truncate">
                                 {selectedOption.description}
                             </span>
                         )}
                     </span>
                     <ChevronDownIcon
-                        size={isSmall ? 12 : 16}
-                        className={twMerge(
-                            "text-text-disabled shrink-0 transition-transform",
+                        size={isSmall || isStacked ? 14 : 16}
+                        className={cn(
+                            "text-fg-faint shrink-0 transition-transform duration-(--dur-quick)",
+                            isStacked && "mb-0.5",
                             isOpen && "rotate-180"
                         )}
                     />
@@ -141,46 +154,54 @@ const Dropdown = ({
                     <Popout
                         xPos="right"
                         yPos="bottom"
-                        title={label ?? inlineLabel}
-                        className={twMerge(
+                        title={label ?? inlineLabel ?? stackedLabel}
+                        className={cn(
                             "flex max-h-100 flex-col overflow-y-auto",
-                            isSmall ? "min-w-40" : "w-full",
+                            isSmall
+                                ? "min-w-44"
+                                : isStacked
+                                  ? "min-w-48"
+                                  : "w-full",
                             menuClassName
                         )}
                     >
-                        {options.map((o) => {
-                            const isSelected = o.value === currentValue;
+                        <div role="listbox" className="flex flex-col p-1">
+                            {options.map((o) => {
+                                const isSelected = o.value === currentValue;
 
-                            return (
-                                <button
-                                    key={o.value}
-                                    type="button"
-                                    onClick={() => handleSelect(o)}
-                                    className={twMerge(
-                                        "text-text-secondary hover:bg-surface-hover hover:text-text-primary flex w-full cursor-pointer items-center gap-2.5 px-3 py-2 text-left text-[13px] transition-colors",
-                                        isSelected && "text-text-primary"
-                                    )}
-                                >
-                                    {o.icon}
-                                    <span className="flex min-w-0 flex-1 flex-col">
-                                        <span className="truncate font-sans">
-                                            {o.label}
-                                        </span>
-                                        {o.description && (
-                                            <span className="text-text-disabled truncate text-[11px] tracking-normal">
-                                                {o.description}
-                                            </span>
+                                return (
+                                    <button
+                                        key={o.value}
+                                        type="button"
+                                        role="option"
+                                        aria-selected={isSelected}
+                                        onClick={() => handleSelect(o)}
+                                        className={cn(
+                                            "text-fg-muted hover:bg-surface-hover hover:text-fg rounded-control text-body flex w-full cursor-pointer items-center gap-2.5 px-2.5 py-1.5 text-left transition-colors duration-(--dur-instant)",
+                                            isSelected && "text-fg"
                                         )}
-                                    </span>
-                                    {isSelected && (
-                                        <CheckIcon
-                                            size={15}
-                                            className="text-highlight shrink-0"
-                                        />
-                                    )}
-                                </button>
-                            );
-                        })}
+                                    >
+                                        {o.icon}
+                                        <span className="flex min-w-0 flex-1 flex-col">
+                                            <span className="truncate">
+                                                {o.label}
+                                            </span>
+                                            {o.description && (
+                                                <span className="text-fg-faint text-meta truncate">
+                                                    {o.description}
+                                                </span>
+                                            )}
+                                        </span>
+                                        {isSelected && (
+                                            <CheckIcon
+                                                size={15}
+                                                className="text-brand shrink-0"
+                                            />
+                                        )}
+                                    </button>
+                                );
+                            })}
+                        </div>
                     </Popout>
                 )}
             </div>

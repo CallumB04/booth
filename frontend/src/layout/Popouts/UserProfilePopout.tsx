@@ -2,9 +2,8 @@ import { useRef } from "react";
 import Popout from "../../components/Popout/Popout";
 import { LogOutIcon, SettingsIcon, UserIcon } from "lucide-react";
 import useClickOutside from "../../hooks/useClickOutside";
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 import LinkButton from "../../components/Button/LinkButton";
-import Divider from "../../components/Divider/Divider";
 import Button from "../../components/Button/Button";
 import { useUser } from "../../contexts/UserContext";
 import { useNavigate } from "react-router-dom";
@@ -13,6 +12,8 @@ interface UserProfilePopoutProps {
     className?: string;
     closePopout: () => void;
 }
+
+const ROW = "w-full justify-start gap-2.5 px-2 font-normal";
 
 const UserProfilePopout = ({
     className,
@@ -34,45 +35,45 @@ const UserProfilePopout = ({
         <Popout
             xPos="left"
             yPos="bottom"
-            contentClassName={twMerge("flex flex-col", className)}
+            contentClassName={cn("flex min-w-52 flex-col", className)}
             ref={popoutRef}
-            title={"Account"}
+            title="account"
         >
-            {/* Primary Actions */}
-            <div className="flex min-w-52 flex-col">
-                {/* My Profile */}
+            <div className="flex flex-col p-1">
                 <LinkButton
-                    variant="secondary-transparent"
-                    to="/profile"
+                    variant="ghost"
+                    size="sm"
+                    to="/settings/profile"
                     onClick={closePopout}
                     linkClassName="w-full"
-                    buttonClassName="h-9 w-full justify-start gap-2.5 rounded-none px-3 text-[13px] lowercase tracking-normal font-sans"
+                    className={ROW}
                 >
                     <UserIcon size={15} className="shrink-0" />
-                    My Profile
+                    my profile
                 </LinkButton>
-                {/* Settings */}
                 <LinkButton
-                    variant="secondary-transparent"
+                    variant="ghost"
+                    size="sm"
                     to="/settings"
                     onClick={closePopout}
-                    className="w-full"
-                    buttonClassName="h-9 w-full justify-start gap-2.5 rounded-none px-3 text-[13px] lowercase tracking-normal font-sans"
+                    linkClassName="w-full"
+                    className={ROW}
                 >
                     <SettingsIcon size={15} className="shrink-0" />
-                    Settings
+                    settings
                 </LinkButton>
             </div>
-            <Divider />
-            {/* Sign Out */}
-            <Button
-                variant="danger-transparent"
-                className="h-9 w-full justify-start gap-2.5 rounded-none px-3 font-sans text-[13px] tracking-normal lowercase"
-                onClick={handleSignOut}
-            >
-                <LogOutIcon size={15} className="shrink-0" />
-                Sign out
-            </Button>
+            <div className="border-t-hairline border-t p-1">
+                <Button
+                    variant="danger-ghost"
+                    size="sm"
+                    className={ROW}
+                    onClick={handleSignOut}
+                >
+                    <LogOutIcon size={15} className="shrink-0" />
+                    sign out
+                </Button>
+            </div>
         </Popout>
     );
 };

@@ -1,372 +1,662 @@
 @import "tailwindcss";
 
-/* Use class-based dark mode with tailwind */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ------------------------------------------------------------------ */
+/* Fonts. Self-hosted from /public/fonts, preloaded in index.html.     */
+/* ------------------------------------------------------------------ */
+@font-face {
+    font-family: "Bricolage Grotesque";
+    src: url("/fonts/bricolage-grotesque-latin-standard-normal.woff2")
+        format("woff2-variations");
+    font-weight: 200 800;
+    font-stretch: 75% 100%;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "JetBrains Mono";
+    src: url("/fonts/jetbrains-mono-latin-wght-normal.woff2")
+        format("woff2-variations");
+    font-weight: 100 800;
+    font-style: normal;
+    font-display: swap;
+}
+/* Metric-matched fallbacks so the swap does not reflow. Tune with fontaine. */
+@font-face {
+    font-family: "Bricolage Fallback";
+    src: local("Arial"), local("Helvetica Neue"), local("Liberation Sans");
+    size-adjust: 103%;
+    ascent-override: 93%;
+    descent-override: 23%;
+    line-gap-override: 0%;
+}
+@font-face {
+    font-family: "JetBrains Mono Fallback";
+    src: local("Menlo"), local("Consolas"), local("DejaVu Sans Mono");
+    size-adjust: 97%;
+    ascent-override: 102%;
+    descent-override: 30%;
+    line-gap-override: 0%;
+}
+
+/* ------------------------------------------------------------------ */
+/* Raw tokens. Light is primary.                                       */
+/* ------------------------------------------------------------------ */
 :root {
-    box-sizing: border-box;
-    scroll-behavior: smooth;
+    color-scheme: light;
 
+    /* Shell */
     --topbar-height: 56px;
-    --sidebar-width: 212px;
+    --sidebar-width: 224px;
 
-    /* Accent */
-    --highlight-color: #16a34a;
-    --highlight-color-hover: #15803d;
-    --highlight-color-bright: #15803d;
-    --highlight-color-soft: #146c34;
-    --highlight-color-dim: #4d8f68;
-    --highlight-on-color: #ffffff;
+    /* Materials */
+    --paper: #f6f7f3;
+    --surface: #ffffff;
+    --surface-sunken: #f0f2ec; /* rail, table heads, inset wells */
+    --surface-hover: #eceee8;
+    --ink: #101512;
+    --ink-raised: #1a211c; /* hovered rows and tiles on an ink surface */
+    --ink-float: #242d27; /* menus opened from an ink surface */
+
+    /* Hairlines and grid */
+    --hairline: rgba(16, 21, 18, 0.1);
+    --hairline-strong: rgba(16, 21, 18, 0.22);
+    --hairline-on-ink: rgba(246, 247, 243, 0.12);
+    --hairline-on-ink-strong: rgba(246, 247, 243, 0.26);
+    --grid-line: rgba(16, 21, 18, 0.05);
+    --grid-line-on-ink: rgba(246, 247, 243, 0.055);
+    --grid-size: 24px;
 
     /* Text */
-    --display-text-color: #0b0d10;
-    --primary-text-color: #15181d;
-    --secondary-text-color: #4a5261;
-    --tertiary-text-color: #6b7383;
-    --disabled-text-color: #9aa1ae;
-    --faint-text-color: #b4bac4;
+    --fg: #101512;
+    --fg-muted: #5b655e;
+    --fg-faint: #8a948d;
+    --fg-disabled: #a9b1ab;
+    --fg-on-ink: #f2f5f2;
+    --fg-on-ink-muted: #9aa69e;
+    --fg-on-ink-faint: #6f7a73;
 
-    /* Backgrounds */
-    --background-color: #f7f8f9;
-    --rail-color: #f1f3f5;
-    --surface-color: #ffffff;
-    --surface-muted-color: #f3f4f6;
-    --surface-raised-color: #ffffff;
-    --surface-hover-color: #f1f2f4;
+    /* Brand. brand = icons, dots, bars, display text only (3.3:1 on white). */
+    --brand: #16a34a;
+    --forest: #0e5a2d; /* fills, body-size accent text */
+    --forest-hover: #0b4a25;
+    --forest-text: #0e5a2d;
+    --forest-text-on-ink: #86efac;
+    --on-forest: #ffffff;
+    --mint: #e3f2e7;
+    --mint-strong: #c6e6cf;
 
-    /* Borders */
-    --layout-border-color: rgba(11, 13, 16, 0.09);
-    --surface-border-color: rgba(11, 13, 16, 0.1);
-    --surface-border-hover-color: rgba(11, 13, 16, 0.22);
-    --input-border-color: rgba(11, 13, 16, 0.14);
-    --input-border-hover-color: rgba(11, 13, 16, 0.3);
-    --popup-border-color: rgba(11, 13, 16, 0.12);
+    /* Semantic. attention is the only "needs a human" colour. */
+    --attention: #b7791f; /* dots, bars, icons */
+    --attention-text: #8a5a12; /* same hue, AA at 12.5px */
+    --attention-tint: #fbf3e4;
+    --danger: #dc2626; /* icons, dots */
+    --danger-text: #b91c1c; /* body-size text on paper */
+    --danger-tint: #fdeaea;
 
-    /* Buttons */
-    /* A shade darker than the brand green, so the label clears AA on the fill */
-    --btn-primary-color: #15803d;
-    --btn-primary-hover-color: #146c34;
-    --btn-primary-text-color: #ffffff;
-    --btn-primary-disabled-color: #dfe2e6;
-    --btn-primary-disabled-text-color: #9aa1ae;
+    /* Controls */
+    --control-bg: #ffffff;
+    --control-border: rgba(16, 21, 18, 0.16);
+    --control-border-hover: rgba(16, 21, 18, 0.32);
+    --control-disabled-bg: #f0f2ec;
+    --control-disabled-border: rgba(16, 21, 18, 0.07);
 
-    --btn-secondary-bg-color: #ffffff;
-    --btn-secondary-hover-bg-color: #f1f2f4;
-    --btn-secondary-disabled-bg-color: #f7f8f9;
-    --btn-secondary-disabled-border-color: rgba(11, 13, 16, 0.07);
+    /* Focus */
+    --focus-ring: #0e5a2d;
 
-    /* States */
-    --danger-color: #dc2626;
-    --danger-soft-color: #b91c1c;
-    --danger-disabled-color: #f0d4d4;
-    --danger-disabled-text-color: #9aa1ae;
-    --success-color: #16a34a;
-    --warning-color: #b7791f;
+    /* Floating layers */
+    --float-bg: #ffffff;
+    --float-border: rgba(16, 21, 18, 0.12);
+    --scrim: rgba(16, 21, 18, 0.48);
 
-    /* Ticket Statuses */
-    --ticket-resolved-color: #0e9099;
-    --ticket-in-progress-color: #2563eb;
-    --ticket-todo-color: #4f46e5;
-    --ticket-unassigned-color: #b7791f;
-    --ticket-paused-color: #7c3aed;
-    --ticket-cancelled-color: #6b7280;
+    /* Radius with meaning */
+    --r-control: 6px;
+    --r-card: 12px;
+    --r-machine: 4px;
+    --r-pill: 999px;
 
-    /* Ticket Priorities */
-    --ticket-priority-low-color: #6b7383;
-    --ticket-priority-medium-color: #b7791f;
-    --ticket-priority-high-color: #dc2626;
+    /* Elevation, floating layers only */
+    --elev-float:
+        0 1px 2px rgba(16, 21, 18, 0.06),
+        0 12px 32px -8px rgba(16, 21, 18, 0.18);
+    --elev-dialog:
+        0 1px 2px rgba(16, 21, 18, 0.08),
+        0 24px 56px -12px rgba(16, 21, 18, 0.28);
 
-    /* Custom app colors */
-    --app-blue-color: #2563eb;
-    --app-green-color: #16a34a;
-    --app-purple-color: #7c3aed;
-    --app-cyan-color: #0e9099;
-    --app-orange-color: #c2620c;
-    --app-slate-color: #64748b;
-    --app-red-color: #dc2626;
-    --app-pink-color: #db2777;
-    --app-amber-color: #b7791f;
-    --app-teal-color: #0d9488;
-    --app-violet-color: #7c3aed;
-    --app-sky-color: #0284c7;
+    /* Motion */
+    --dur-instant: 120ms;
+    --dur-quick: 200ms;
+    --dur-standard: 280ms;
+    --dur-deliberate: 420ms;
+    --curve-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --curve-in: cubic-bezier(0.5, 0, 0.8, 0.2);
+    --curve-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* Layers */
+    --z-popout: 90;
+    --z-dialog: 99;
+    --z-toast: 100;
+
+    /* Team palette (Tag, TeamIcon only). Unchanged. */
+    --app-blue: #2563eb;
+    --app-green: #16a34a;
+    --app-purple: #7c3aed;
+    --app-cyan: #0e9099;
+    --app-orange: #c2620c;
+    --app-slate: #64748b;
+    --app-red: #dc2626;
+    --app-pink: #db2777;
+    --app-amber: #b7791f;
+    --app-teal: #0d9488;
+    --app-violet: #7c3aed;
+    --app-sky: #0284c7;
 }
 
 .dark {
-    /* Accent */
-    --highlight-color: #22c55e;
-    --highlight-color-hover: #2dd46a;
-    --highlight-color-bright: #4ade80;
-    --highlight-color-soft: #86efac;
-    --highlight-color-dim: #3e7a54;
-    --highlight-on-color: #04140a;
+    color-scheme: dark;
 
-    /* Text */
-    --display-text-color: #f7f8f9;
-    --primary-text-color: #f2f3f5;
-    --secondary-text-color: #9da3ae;
-    --tertiary-text-color: #7c8391;
-    --disabled-text-color: #4e5563;
-    --faint-text-color: #414855;
+    --paper: #0c110e;
+    --surface: #121816;
+    --surface-sunken: #0f1411;
+    --surface-hover: #1a211c;
+    --ink: #171e1a; /* machine surfaces sit LIGHTER than the page on dark */
+    --ink-raised: #1f2822;
+    --ink-float: #29332c;
 
-    /* Backgrounds */
-    --background-color: #0a0b0d;
-    --rail-color: #0c0d10;
-    --surface-color: #0e0f13;
-    --surface-muted-color: #0b0c0f;
-    --surface-raised-color: #101216;
-    --surface-hover-color: #13151a;
+    --hairline: rgba(242, 245, 242, 0.08);
+    --hairline-strong: rgba(242, 245, 242, 0.18);
+    --hairline-on-ink: rgba(242, 245, 242, 0.1);
+    --hairline-on-ink-strong: rgba(242, 245, 242, 0.24);
+    --grid-line: rgba(242, 245, 242, 0.035);
+    --grid-line-on-ink: rgba(242, 245, 242, 0.06);
 
-    /* Borders */
-    --layout-border-color: rgba(255, 255, 255, 0.07);
-    --surface-border-color: rgba(255, 255, 255, 0.07);
-    --surface-border-hover-color: rgba(255, 255, 255, 0.18);
-    --input-border-color: rgba(255, 255, 255, 0.09);
-    --input-border-hover-color: rgba(255, 255, 255, 0.2);
-    --popup-border-color: rgba(255, 255, 255, 0.12);
+    --fg: #f2f5f2;
+    --fg-muted: #9aa69e;
+    --fg-faint: #6f7a73;
+    --fg-disabled: #4f5a53;
+    --fg-on-ink: #f2f5f2;
+    --fg-on-ink-muted: #9aa69e;
+    --fg-on-ink-faint: #6f7a73;
 
-    /* Buttons */
-    --btn-primary-color: #22c55e;
-    --btn-primary-hover-color: #4ade80;
-    --btn-primary-text-color: #04140a;
-    --btn-primary-disabled-color: #14161b;
-    --btn-primary-disabled-text-color: #4e5563;
+    --brand: #22c55e;
+    --forest: #22c55e; /* the fill is the bright brand on dark */
+    --forest-hover: #4ade80;
+    --forest-text: #86efac; /* forest-on-dark becomes mint text */
+    --forest-text-on-ink: #86efac;
+    --on-forest: #04140a;
+    --mint: rgba(34, 197, 94, 0.12);
+    --mint-strong: rgba(34, 197, 94, 0.3);
 
-    --btn-secondary-bg-color: #101216;
-    --btn-secondary-hover-bg-color: #16181e;
-    --btn-secondary-disabled-bg-color: #0b0c0f;
-    --btn-secondary-disabled-border-color: rgba(255, 255, 255, 0.05);
+    --attention: #f5b547;
+    --attention-text: #f5b547;
+    --attention-tint: rgba(245, 181, 71, 0.12);
+    --danger: #f87171;
+    --danger-text: #fca5a5;
+    --danger-tint: rgba(248, 113, 113, 0.12);
 
-    /* States */
-    --danger-color: #f87171;
-    --danger-soft-color: #fca5a5;
-    --danger-disabled-color: #2a1717;
-    --danger-disabled-text-color: #4e5563;
-    --success-color: #4ade80;
-    --warning-color: #f5b547;
+    --control-bg: #121816;
+    --control-border: rgba(242, 245, 242, 0.12);
+    --control-border-hover: rgba(242, 245, 242, 0.24);
+    --control-disabled-bg: #0f1411;
+    --control-disabled-border: rgba(242, 245, 242, 0.05);
 
-    /* Ticket Statuses */
-    --ticket-resolved-color: #22d3ee;
-    --ticket-in-progress-color: #60a5fa;
-    --ticket-todo-color: #818cf8;
-    --ticket-unassigned-color: #f5b547;
-    --ticket-paused-color: #a78bfa;
-    --ticket-cancelled-color: #7c8391;
+    --focus-ring: #22c55e;
 
-    /* Ticket Priorities */
-    --ticket-priority-low-color: #7c8391;
-    --ticket-priority-medium-color: #f5b547;
-    --ticket-priority-high-color: #f87171;
+    --float-bg: #171e1a;
+    --float-border: rgba(242, 245, 242, 0.12);
+    --scrim: rgba(0, 0, 0, 0.6);
 
-    /* Custom app colors */
-    --app-blue-color: #60a5fa;
-    --app-green-color: #4ade80;
-    --app-purple-color: #a78bfa;
-    --app-cyan-color: #22d3ee;
-    --app-orange-color: #fb923c;
-    --app-slate-color: #94a3b8;
-    --app-red-color: #f87171;
-    --app-pink-color: #f472b6;
-    --app-amber-color: #f5b547;
-    --app-teal-color: #2dd4bf;
-    --app-violet-color: #a78bfa;
-    --app-sky-color: #38bdf8;
+    --elev-float:
+        0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -8px rgba(0, 0, 0, 0.6);
+    --elev-dialog:
+        0 1px 2px rgba(0, 0, 0, 0.5), 0 24px 56px -12px rgba(0, 0, 0, 0.7);
+
+    --app-blue: #60a5fa;
+    --app-green: #4ade80;
+    --app-purple: #a78bfa;
+    --app-cyan: #22d3ee;
+    --app-orange: #fb923c;
+    --app-slate: #94a3b8;
+    --app-red: #f87171;
+    --app-pink: #f472b6;
+    --app-amber: #f5b547;
+    --app-teal: #2dd4bf;
+    --app-violet: #a78bfa;
+    --app-sky: #38bdf8;
 }
 
-body {
-    @apply bg-background text-text-primary font-sans antialiased;
+/* ------------------------------------------------------------------ */
+/* Tailwind theme. `inline` is load-bearing: utilities reference the   */
+/* raw vars directly, so a .surface-ink scope can re-map them.         */
+/* ------------------------------------------------------------------ */
+@theme inline {
+    /* Remove the default palette so off-token colours fail to build */
+    --color-*: initial;
+
+    --color-paper: var(--paper);
+    --color-surface: var(--surface);
+    --color-surface-sunken: var(--surface-sunken);
+    --color-surface-hover: var(--surface-hover);
+    --color-ink: var(--ink);
+    --color-ink-raised: var(--ink-raised);
+
+    --color-hairline: var(--hairline);
+    --color-hairline-strong: var(--hairline-strong);
+
+    --color-fg: var(--fg);
+    --color-fg-muted: var(--fg-muted);
+    --color-fg-faint: var(--fg-faint);
+    --color-fg-disabled: var(--fg-disabled);
+    --color-fg-on-ink: var(--fg-on-ink);
+    --color-fg-on-ink-muted: var(--fg-on-ink-muted);
+
+    --color-brand: var(--brand);
+    --color-forest: var(--forest);
+    --color-forest-hover: var(--forest-hover);
+    --color-forest-text: var(--forest-text);
+    --color-on-forest: var(--on-forest);
+    --color-mint: var(--mint);
+    --color-mint-strong: var(--mint-strong);
+
+    --color-attention: var(--attention);
+    --color-attention-text: var(--attention-text);
+    --color-attention-tint: var(--attention-tint);
+    --color-danger: var(--danger);
+    --color-danger-text: var(--danger-text);
+    --color-danger-tint: var(--danger-tint);
+
+    --color-control-bg: var(--control-bg);
+    --color-control-border: var(--control-border);
+    --color-control-border-hover: var(--control-border-hover);
+    --color-control-disabled-bg: var(--control-disabled-bg);
+    --color-control-disabled-border: var(--control-disabled-border);
+
+    --color-focus: var(--focus-ring);
+    --color-float-bg: var(--float-bg);
+    --color-float-border: var(--float-border);
+    --color-scrim: var(--scrim);
+
+    --color-app-blue: var(--app-blue);
+    --color-app-green: var(--app-green);
+    --color-app-purple: var(--app-purple);
+    --color-app-cyan: var(--app-cyan);
+    --color-app-orange: var(--app-orange);
+    --color-app-slate: var(--app-slate);
+    --color-app-red: var(--app-red);
+    --color-app-pink: var(--app-pink);
+    --color-app-amber: var(--app-amber);
+    --color-app-teal: var(--app-teal);
+    --color-app-violet: var(--app-violet);
+    --color-app-sky: var(--app-sky);
+
+    /* Type: one sans, one mono */
+    --font-sans:
+        "Bricolage Grotesque", "Bricolage Fallback", system-ui, sans-serif;
+    --font-mono:
+        "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
+
+    /* Type scale, 1.25 modular on 14. Body line-height 1.5, display 1.1. */
+    --text-*: initial;
+    --text-meta: 11px;
+    --text-meta--line-height: 1.45;
+    --text-small: 12.5px;
+    --text-small--line-height: 1.5;
+    --text-body: 14px;
+    --text-body--line-height: 1.5;
+    --text-lead: 16px;
+    --text-lead--line-height: 1.55;
+    --text-h4: 20px;
+    --text-h4--line-height: 1.3;
+    --text-h3: 26px;
+    --text-h3--line-height: 1.2;
+    --text-h2: 34px;
+    --text-h2--line-height: 1.15;
+    --text-h1: 44px;
+    --text-h1--line-height: 1.1;
+    --text-display: 60px;
+    --text-display--line-height: 1.05;
+    --text-display-lg: 72px;
+    --text-display-lg--line-height: 1.02;
+
+    /* Radius with meaning */
+    --radius-*: initial;
+    --radius-control: var(--r-control);
+    --radius-card: var(--r-card);
+    --radius-machine: var(--r-machine);
+    --radius-pill: var(--r-pill);
+
+    /* Elevation */
+    --shadow-*: initial;
+    --shadow-float: var(--elev-float);
+    --shadow-dialog: var(--elev-dialog);
+
+    /* Motion curves (these override Tailwind's ease-in/out on purpose) */
+    --ease-in: var(--curve-in);
+    --ease-out: var(--curve-out);
+    --ease-in-out: var(--curve-in-out);
+
+    /* Shell sizes */
+    --spacing-topbar: var(--topbar-height);
+    --spacing-sidebar: var(--sidebar-width);
+    --space-input-label: 6px;
 }
 
-/* Thin scrollbars, matching the app chrome rather than the OS */
-::-webkit-scrollbar {
-    width: 9px;
-    height: 9px;
-}
-::-webkit-scrollbar-track {
-    background: transparent;
-}
-::-webkit-scrollbar-thumb {
-    background: var(--surface-border-hover-color);
-    border-radius: 8px;
-}
-::-webkit-scrollbar-thumb:hover {
-    background: var(--input-border-hover-color);
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+@layer base {
+    html {
+        @media (prefers-reduced-motion: no-preference) {
+            scroll-behavior: smooth;
+        }
+    }
+    body {
+        @apply bg-paper text-fg text-body font-sans antialiased;
+        font-optical-sizing: auto;
+    }
+    /* Mono only ever appears on machine artefacts; give it its own defaults */
+    .font-mono {
+        font-feature-settings:
+            "calt" 0,
+            "liga" 0;
+    }
+    /* Visible focus everywhere, 2px forest/brand, offset */
+    :focus-visible {
+        outline: 2px solid var(--focus-ring);
+        outline-offset: 2px;
+    }
+    /* Native dialogs: the scrim is the backdrop, the dialog itself is a bare box */
+    dialog {
+        color: inherit;
+    }
+    dialog::backdrop {
+        background: var(--scrim);
+    }
+    /* Native disclosure markers are replaced by a chevron icon */
+    summary {
+        list-style: none;
+        cursor: pointer;
+    }
+    summary::-webkit-details-marker {
+        display: none;
+    }
+    kbd {
+        font-family: inherit;
+    }
+    ::selection {
+        background: var(--mint-strong);
+    }
+    ::-webkit-scrollbar {
+        width: 9px;
+        height: 9px;
+    }
+    ::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+        background: var(--hairline-strong);
+        border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--control-border-hover);
+    }
 }
 
-/* Scroll-in animation for AnimateInView wrapper */
-[data-in-view] {
+/* ------------------------------------------------------------------ */
+/* Materials: paper and ink, and the hairline grid                     */
+/* ------------------------------------------------------------------ */
+@utility surface-paper {
+    background-color: var(--paper);
+    color: var(--fg);
+}
+
+/* Everything inside an ink surface inverts by re-mapping the raw tokens.
+   Children keep using text-fg, border-hairline, bg-surface-hover etc. */
+@utility surface-ink {
+    background-color: var(--ink);
+    color: var(--fg-on-ink);
+    --fg: var(--fg-on-ink);
+    --fg-muted: var(--fg-on-ink-muted);
+    --fg-faint: var(--fg-on-ink-faint);
+    --fg-disabled: var(--fg-on-ink-faint);
+    --hairline: var(--hairline-on-ink);
+    --hairline-strong: var(--hairline-on-ink-strong);
+    --grid-line: var(--grid-line-on-ink);
+    --surface: var(--ink);
+    --surface-sunken: var(--ink);
+    --surface-hover: var(--ink-raised);
+    --control-bg: var(--ink-raised);
+    --control-border: var(--hairline-on-ink-strong);
+    --control-border-hover: var(--fg-on-ink-faint);
+    --forest-text: var(--forest-text-on-ink);
+    --focus-ring: var(--forest-text-on-ink);
+    --mint: rgba(134, 239, 172, 0.12);
+    --mint-strong: rgba(134, 239, 172, 0.28);
+    /* Fills and semantic colours take their dark-theme values, the light
+       ones are tuned for paper and disappear on ink */
+    --brand: #22c55e;
+    --forest: #22c55e;
+    --forest-hover: #4ade80;
+    --on-forest: #04140a;
+    --attention: #f5b547;
+    --attention-text: #f5b547;
+    --attention-tint: rgba(245, 181, 71, 0.12);
+    --danger: #f87171;
+    --danger-text: #fca5a5;
+    --danger-tint: rgba(248, 113, 113, 0.12);
+    --control-disabled-bg: var(--ink-raised);
+    --control-disabled-border: var(--hairline-on-ink);
+}
+
+@utility grid-hairline {
+    background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: var(--grid-size) var(--grid-size);
+    background-position: -1px -1px;
+}
+
+/* Display type: opsz 96, slightly narrow, tight tracking */
+@utility type-display {
+    font-variation-settings:
+        "opsz" 96,
+        "wdth" 90;
+    letter-spacing: -0.03em;
+    font-weight: 500;
+    text-wrap: balance;
+}
+/* Headings 20–44: narrow a touch, normal opsz tracking */
+@utility type-heading {
+    font-variation-settings: "wdth" 94;
+    letter-spacing: -0.02em;
+    font-weight: 500;
+}
+/* Body measure cap */
+@utility measure {
+    max-width: 70ch;
+}
+
+/* The ask's highlighted phrases. Mint runs in from the left when the stage plays. */
+@utility ask-mark {
+    background-image: linear-gradient(var(--mint-strong), var(--mint-strong));
+    background-repeat: no-repeat;
+    background-size: 0% 100%;
+    background-position: left center;
+    color: inherit;
+    padding: 0 0.08em;
+    margin: 0 -0.08em;
+    border-radius: 2px;
+}
+
+/* ------------------------------------------------------------------ */
+/* The signature motion: ask -> spec.                                  */
+/* A stage carries data-translate and flips data-state idle -> done.   */
+/* Children opt in with data-step="n" (enter), the ask-mark class      */
+/* (phrase highlight) or data-fill (bar). One primitive, used by the   */
+/* landing hero and the request detail screen.                         */
+/* ------------------------------------------------------------------ */
+[data-translate] [data-step] {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(6px);
     transition:
-        opacity 600ms ease-out,
-        transform 600ms ease-out;
-}
-[data-in-view="true"] {
-    opacity: 1;
-    transform: translateY(0);
-}
-@media (prefers-reduced-motion: reduce) {
-    [data-in-view] {
-        opacity: 1;
-        transform: none;
-        transition: none;
-    }
-}
-
-/* Slow pulse on the agent status dots */
-@keyframes agent-glow {
-    0%,
-    100% {
-        opacity: 0.55;
-    }
-    50% {
-        opacity: 1;
-    }
-}
-
-.animate-agent-glow {
-    animation: agent-glow 2.4s ease-in-out infinite;
-}
-
-.input-default {
-    @apply placeholder:text-text-disabled text-text-primary border-input-border hover:border-input-border-hover bg-surface-raised focus:border-highlight/60 focus:outline-highlight/40 disabled:border-btn-secondary-disabled-border disabled:bg-btn-secondary-disabled-bg disabled:text-text-disabled disabled:hover:border-btn-secondary-disabled-border h-9.5 rounded-[7px] border px-3 font-mono text-[11.5px] transition-colors focus:outline-1 disabled:cursor-not-allowed;
-}
-
-.home-page-divider {
-    background-image: repeating-linear-gradient(
-        -45deg,
-        var(--highlight-color),
-        var(--highlight-color) 8px,
-        var(--highlight-color-hover) 8px,
-        var(--highlight-color-hover) 10px
+        opacity var(--dur-standard) var(--curve-out),
+        transform var(--dur-standard) var(--curve-out);
+    transition-delay: calc(
+        var(--translate-base, 0ms) + var(--step, 0) *
+            var(--translate-stagger, 140ms)
     );
 }
+[data-translate] .ask-mark {
+    transition: background-size var(--dur-quick) var(--curve-out);
+    transition-delay: calc(var(--translate-base, 0ms) + var(--step, 0) * 220ms);
+}
+[data-translate] [data-fill] {
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--dur-deliberate) var(--curve-out);
+    transition-delay: var(--translate-fill-delay, var(--translate-base, 0ms));
+}
+/* The dot on the seam lights up as the ask crosses over */
+[data-translate] [data-seam-dot] {
+    background-color: var(--hairline-strong);
+    transition: background-color var(--dur-instant) var(--curve-out);
+    transition-delay: var(--translate-seam-delay, var(--translate-base, 0ms));
+}
+[data-translate][data-state="done"] [data-step] {
+    opacity: 1;
+    transform: none;
+}
+[data-translate][data-state="done"] .ask-mark {
+    background-size: 100% 100%;
+}
+[data-translate][data-state="done"] [data-fill] {
+    transform: scaleX(1);
+}
+[data-translate][data-state="done"] [data-seam-dot] {
+    background-color: var(--brand);
+}
+/* Rewinding for a replay must not animate backwards */
+[data-translate][data-state="idle"] [data-step],
+[data-translate][data-state="idle"] .ask-mark,
+[data-translate][data-state="idle"] [data-fill],
+[data-translate][data-state="idle"] [data-seam-dot] {
+    transition: none;
+}
 
-@keyframes home-marquee-scroll {
+/* Toasts sit bottom-left of the content, clear of the rail inside the app */
+.toast-region {
+    left: 16px;
+    bottom: 16px;
+}
+@media (min-width: 64rem) {
+    [data-shell="app"] .toast-region {
+        left: calc(var(--sidebar-width) + 16px);
+    }
+}
+
+/* Floating layer enter/exit. Enter ease-out, exit ease-in at half duration. */
+@utility float-enter {
+    animation: float-in var(--dur-quick) var(--curve-out) both;
+}
+@utility float-exit {
+    animation: float-out var(--dur-instant) var(--curve-in) both;
+}
+@keyframes float-in {
     from {
-        transform: translateX(0);
+        opacity: 0;
+        transform: translateY(4px);
     }
     to {
-        transform: translateX(-50%);
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes float-out {
+    from {
+        opacity: 1;
+        transform: none;
+    }
+    to {
+        opacity: 0;
+        transform: translateY(4px);
     }
 }
 
-.animate-home-marquee {
-    animation: home-marquee-scroll 32s linear infinite;
+/* Skeleton: slow opacity pulse, no shimmer */
+@utility skeleton {
+    background-color: var(--surface-hover);
+    border-radius: var(--r-control);
+    animation: skeleton-pulse 1.8s var(--curve-in-out) infinite;
+}
+@keyframes skeleton-pulse {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.55;
+    }
 }
 
-.home-cta-dots {
-    background-image: radial-gradient(
-        circle,
-        var(--surface-border-color) 1px,
-        transparent 1px
-    );
-    background-size: 24px 24px;
+@media (prefers-reduced-motion: reduce) {
+    [data-translate] [data-step],
+    [data-translate] .ask-mark,
+    [data-translate] [data-fill] {
+        transition: none;
+        opacity: 1;
+        transform: none;
+        background-size: 100% 100%;
+    }
+    [data-translate] [data-seam-dot] {
+        transition: none;
+        background-color: var(--brand);
+    }
+    .float-enter,
+    .float-exit,
+    .skeleton {
+        animation: none;
+    }
+    * {
+        transition-duration: 0.01ms !important;
+    }
 }
 
-@theme {
-    /* -- Colors -- */
+/* ------------------------------------------------------------------ */
+/* landing                                                             */
+/* ------------------------------------------------------------------ */
+/* <mark> ships with a yellow UA background that showed behind the mint
+   run-in. The highlight is the gradient layer only. */
+mark.ask-mark {
+    background-color: transparent;
+}
 
-    /* Highlight / Brand */
-    --color-highlight: var(--highlight-color);
-    --color-highlight-hover: var(--highlight-color-hover);
-    --color-highlight-bright: var(--highlight-color-bright);
-    --color-highlight-soft: var(--highlight-color-soft);
-    --color-highlight-dim: var(--highlight-color-dim);
-    --color-highlight-on: var(--highlight-on-color);
+/* Menus opened from inside an ink surface (the routing pickers on a spec
+   card) stay on ink, otherwise the re-mapped text colours would land on the
+   paper-coloured float background. They sit a step lighter than the card so
+   the menu reads as lifted off it, where a shadow alone would not show. */
+.surface-ink {
+    --float-bg: var(--ink-float);
+    --float-border: var(--hairline-on-ink-strong);
+}
+/* and inside such a menu a hovered row has to be lighter than the menu */
+.surface-ink .shadow-float {
+    --surface-hover: rgba(242, 245, 242, 0.08);
+}
 
-    /* Text */
-    --color-text-display: var(--display-text-color);
-    --color-text-primary: var(--primary-text-color);
-    --color-text-secondary: var(--secondary-text-color);
-    --color-text-tertiary: var(--tertiary-text-color);
-    --color-text-disabled: var(--disabled-text-color);
-    --color-text-faint: var(--faint-text-color);
-    --color-text-placeholder: var(--disabled-text-color);
+/* On dark the floating layers are already the lightest surface, so the usual
+   hover tint is the same colour as the menu. A hovered or highlighted row
+   inside one is drawn a step lighter still. */
+.dark .shadow-float,
+.dark .shadow-dialog {
+    --surface-hover: rgba(242, 245, 242, 0.07);
+}
 
-    /* Background / Surface */
-    --color-background: var(--background-color);
-    --color-rail: var(--rail-color);
-    --color-surface: var(--surface-color);
-    --color-surface-muted: var(--surface-muted-color);
-    --color-surface-raised: var(--surface-raised-color);
-    --color-surface-hover: var(--surface-hover-color);
-
-    /* Borders */
-    --color-layout-border: var(--layout-border-color);
-    --color-surface-border: var(--surface-border-color);
-    --color-surface-border-hover: var(--surface-border-hover-color);
-    --color-input-border: var(--input-border-color);
-    --color-input-border-hover: var(--input-border-hover-color);
-    --color-popup-border: var(--popup-border-color);
-
-    /* Primary Button */
-    --color-btn-primary: var(--btn-primary-color);
-    --color-btn-primary-hover: var(--btn-primary-hover-color);
-    --color-btn-primary-text: var(--btn-primary-text-color);
-    --color-btn-primary-disabled: var(--btn-primary-disabled-color);
-    --color-btn-primary-disabled-text: var(--btn-primary-disabled-text-color);
-
-    /* Secondary Button */
-    --color-btn-secondary-bg: var(--btn-secondary-bg-color);
-    --color-btn-secondary-hover-bg: var(--btn-secondary-hover-bg-color);
-    --color-btn-secondary-disabled-bg: var(--btn-secondary-disabled-bg-color);
-    --color-btn-secondary-disabled-border: var(
-        --btn-secondary-disabled-border-color
-    );
-
-    /* Danger Button */
-    --color-btn-danger: var(--danger-color);
-    --color-btn-danger-hover: var(--danger-soft-color);
-    --color-btn-danger-disabled: var(--danger-disabled-color);
-    --color-btn-danger-disabled-text: var(--danger-disabled-text-color);
-
-    /* Status */
-    --color-success: var(--success-color);
-    --color-warning: var(--warning-color);
-    --color-danger: var(--danger-color);
-    --color-danger-soft: var(--danger-soft-color);
-
-    /* Custom app colors */
-    --color-app-blue: var(--app-blue-color);
-    --color-app-green: var(--app-green-color);
-    --color-app-purple: var(--app-purple-color);
-    --color-app-cyan: var(--app-cyan-color);
-    --color-app-orange: var(--app-orange-color);
-    --color-app-slate: var(--app-slate-color);
-    --color-app-red: var(--app-red-color);
-    --color-app-pink: var(--app-pink-color);
-    --color-app-amber: var(--app-amber-color);
-    --color-app-teal: var(--app-teal-color);
-    --color-app-violet: var(--app-violet-color);
-    --color-app-sky: var(--app-sky-color);
-
-    /* Ticket Statuses */
-    --color-ticket-resolved: var(--ticket-resolved-color);
-    --color-ticket-in-progress: var(--ticket-in-progress-color);
-    --color-ticket-todo: var(--ticket-todo-color);
-    --color-ticket-unassigned: var(--ticket-unassigned-color);
-    --color-ticket-paused: var(--ticket-paused-color);
-    --color-ticket-cancelled: var(--ticket-cancelled-color);
-
-    /* Ticket Priorities */
-    --color-ticket-priority-low: var(--ticket-priority-low-color);
-    --color-ticket-priority-medium: var(--ticket-priority-medium-color);
-    --color-ticket-priority-high: var(--ticket-priority-high-color);
-
-    /* -- Fonts -- */
-    --font-sans: "IBM Plex Sans", Helvetica, Arial, sans-serif;
-    --font-mono: "IBM Plex Mono", Menlo, Consolas, monospace;
-
-    /* -- Sizes -- */
-
-    /* App shell */
-    --height-topbar-height: var(--topbar-height);
-    --margin-topbar-height: var(--topbar-height);
-    --padding-topbar-height: var(--topbar-height);
-    --top-topbar-height: var(--topbar-height);
-    --width-sidebar-width: var(--sidebar-width);
-    --margin-sidebar-width: var(--sidebar-width);
-
-    /* Label and Input */
-    --space-input-label: 7px;
+/* A strip that scrolls sideways on a phone without drawing its scrollbar.
+   What is cut off at the edge is the cue that there is more. */
+@utility scrollbar-none {
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+        display: none;
+    }
 }

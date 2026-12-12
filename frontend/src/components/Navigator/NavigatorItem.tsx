@@ -1,4 +1,5 @@
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
+import CountBadge from "../CountBadge/CountBadge";
 import type { NavigatorOption } from "./Navigator";
 
 interface NavigatorItemProps {
@@ -9,16 +10,27 @@ interface NavigatorItemProps {
 
 const NavigatorItem = ({ option, active, onClick }: NavigatorItemProps) => {
     return (
-        <div
+        <button
+            type="button"
+            role="tab"
+            aria-selected={active ?? false}
+            tabIndex={active ? 0 : -1}
             onClick={onClick}
-            className={twMerge(
-                "text-text-tertiary hover:text-text-primary flex h-full cursor-pointer items-center rounded-[5px] px-3 font-mono text-[11px] whitespace-nowrap transition-colors select-none",
-                active &&
-                    "bg-text-primary text-background hover:text-background"
+            className={cn(
+                "rounded-machine text-small flex h-full shrink-0 grow cursor-pointer items-center justify-center gap-1.5 border border-transparent px-2 whitespace-nowrap lowercase transition-colors duration-(--dur-instant) select-none sm:px-3",
+                active
+                    ? "bg-surface text-fg border-hairline font-medium"
+                    : "text-fg-muted hover:text-fg"
             )}
         >
             {option.label}
-        </div>
+            {option.count !== undefined && (
+                <CountBadge variant={option.countVariant ?? "neutral"}>
+                    {option.count}
+                </CountBadge>
+            )}
+            {option.trailing}
+        </button>
     );
 };
 

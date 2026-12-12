@@ -7,23 +7,37 @@ import { UserProvider } from "./contexts/UserContext.tsx";
 import { PopupProvider } from "./contexts/PopupContext.tsx";
 import SidebarProvider from "./contexts/SidebarContext.tsx";
 import { OrganisationProvider } from "./contexts/OrganisationContext.tsx";
+import { isRetryable } from "./api/errors.ts";
+import { ToastProvider } from "./components/Toast/ToastProvider.tsx";
 
-const queryClient = new QueryClient();
+// Data is fresh for half a minute. Only failures worth repeating are retried:
+// a refused or missing request will be refused again.
+const queryClient = new QueryClient({
+    defaultOptions: {
+        queries: {
+            staleTime: 30_000,
+            retry: (failureCount, error) =>
+                isRetryable(error) && failureCount < 2,
+        },
+    },
+});
 
 createRoot(document.getElementById("root")!).render(
     <StrictMode>
         <QueryClientProvider client={queryClient}>
-            <PopupProvider>
-                <UserProvider>
-                    <OrganisationProvider>
-                        <ThemeProvider>
-                            <SidebarProvider>
-                                <App />
-                            </SidebarProvider>
-                        </ThemeProvider>
-                    </OrganisationProvider>
-                </UserProvider>
-            </PopupProvider>
+            <ToastProvider>
+                <PopupProvider>
+                    <UserProvider>
+                        <OrganisationProvider>
+                            <ThemeProvider>
+                                <SidebarProvider>
+                                    <App />
+                                </SidebarProvider>
+                            </ThemeProvider>
+                        </OrganisationProvider>
+                    </UserProvider>
+                </PopupProvider>
+            </ToastProvider>
         </QueryClientProvider>
     </StrictMode>
 );

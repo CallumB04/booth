@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 
 interface ClickableTextProps {
     className?: string;
@@ -7,21 +7,23 @@ interface ClickableTextProps {
     onClick: () => void;
 }
 
+// A text link that runs an action, underlined on hover
 const ClickableText = ({
     className,
     children,
     onClick,
 }: ClickableTextProps) => {
     return (
-        <div
-            className={twMerge(
-                "text-highlight-bright hover:text-highlight-soft w-max cursor-pointer text-[13px] font-medium transition-colors",
+        <button
+            type="button"
+            className={cn(
+                "text-forest-text text-small rounded-machine w-max cursor-pointer font-medium underline-offset-3 hover:underline",
                 className
             )}
             onClick={onClick}
         >
             {children}
-        </div>
+        </button>
     );
 };
 

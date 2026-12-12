@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 import PanelHeader from "./PanelHeader";
 
 interface PanelProps {
@@ -12,7 +12,7 @@ interface PanelProps {
     padded?: boolean; // pad the contents, leave off when filling with rows
 }
 
-// Bordered container that holds rows or a chart, the workhorse of every app page
+// Bordered container that holds rows, the workhorse of every app page
 const Panel = ({
     className,
     contentClassName,
@@ -23,19 +23,19 @@ const Panel = ({
     padded,
 }: PanelProps) => {
     return (
-        <div
-            className={twMerge(
-                "border-surface-border bg-surface w-full overflow-hidden rounded-[10px] border",
+        <section
+            className={cn(
+                "border-hairline bg-surface rounded-card w-full overflow-hidden border",
                 className
             )}
         >
             {(title || action) && (
                 <PanelHeader title={title} count={count} action={action} />
             )}
-            <div className={twMerge(padded && "p-5", contentClassName)}>
+            <div className={cn(padded && "p-5", contentClassName)}>
                 {children}
             </div>
-        </div>
+        </section>
     );
 };
 

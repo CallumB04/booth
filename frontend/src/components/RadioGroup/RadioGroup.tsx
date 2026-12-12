@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { twMerge } from "tailwind-merge";
+import { useId, useState } from "react";
+import { cn } from "../../util/cn";
 import InputLabel from "../Text/InputLabel";
 
 export type RadioOption = {
@@ -13,6 +13,7 @@ interface RadioGroupProps {
     containerClassName?: string; // div containing label and options
     options: RadioOption[];
     label?: string;
+    value?: string; // controlled, takes over from the internal selection
     defaultValue?: string; // initially selected value, none selected if empty
     boxed?: boolean; // draw each option as a selectable card
     disabled?: boolean;
@@ -24,17 +25,21 @@ const RadioGroup = ({
     containerClassName,
     options,
     label,
+    value,
     defaultValue,
     boxed,
     disabled,
     onChange,
 }: RadioGroupProps) => {
-    const [currentValue, setCurrentValue] = useState<string>(
+    const [internalValue, setInternalValue] = useState<string>(
         defaultValue ?? ""
     );
+    const groupName = useId();
+
+    const currentValue = value ?? internalValue;
 
     const handleSelect = (option: RadioOption) => {
-        setCurrentValue(option.value);
+        setInternalValue(option.value);
 
         // send new value to parent component
         if (onChange) {
@@ -43,13 +48,12 @@ const RadioGroup = ({
     };
 
     return (
-        <div className={twMerge("space-y-input-label", containerClassName)}>
+        <div className={cn("space-y-input-label", containerClassName)}>
             {label && <InputLabel text={label} />}
             <div
-                className={twMerge(
-                    boxed ? "space-y-2" : "space-y-2.5",
-                    className
-                )}
+                role="radiogroup"
+                aria-label={label}
+                className={cn(boxed ? "space-y-2" : "space-y-2.5", className)}
             >
                 {options.map((o) => {
                     const isSelected = o.value === currentValue;
@@ -57,15 +61,15 @@ const RadioGroup = ({
                     return (
                         <label
                             key={o.value}
-                            className={twMerge(
+                            className={cn(
                                 "relative flex items-start gap-2.5 select-none",
                                 boxed
-                                    ? "rounded-xl border p-3 transition-colors"
+                                    ? "rounded-card has-focus-visible:outline-focus border p-3.5 transition-colors duration-(--dur-instant) has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
                                     : "w-max",
                                 boxed &&
                                     (isSelected
-                                        ? "border-highlight/26 bg-highlight/8"
-                                        : "border-input-border bg-surface-muted hover:border-input-border-hover"),
+                                        ? "border-mint-strong bg-mint"
+                                        : "border-hairline bg-surface hover:border-hairline-strong"),
                                 disabled
                                     ? "cursor-not-allowed"
                                     : "cursor-pointer"
@@ -74,49 +78,53 @@ const RadioGroup = ({
                             {/* Hidden native input, keeps the control keyboard accessible */}
                             <input
                                 type="radio"
-                                className="sr-only"
+                                name={groupName}
+                                className="peer sr-only"
                                 checked={isSelected}
                                 disabled={disabled}
                                 onChange={() => handleSelect(o)}
                             />
                             <span
-                                className={twMerge(
-                                    "mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border transition-all",
+                                className={cn(
+                                    "rounded-pill mt-0.5 flex size-4 shrink-0 items-center justify-center border transition-colors duration-(--dur-instant)",
+                                    !boxed &&
+                                        "peer-focus-visible:outline-focus peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2",
                                     isSelected
-                                        ? "border-highlight"
-                                        : "border-input-border bg-surface-raised",
+                                        ? "border-forest bg-control-bg"
+                                        : "border-control-border bg-control-bg",
                                     !disabled &&
                                         !isSelected &&
-                                        "hover:border-input-border-hover",
+                                        "hover:border-control-border-hover",
                                     disabled &&
-                                        "border-btn-secondary-disabled-border bg-btn-secondary-disabled-bg"
+                                        "border-control-disabled-border bg-control-disabled-bg"
                                 )}
                             >
                                 {/* Inner dot, only shown once selected */}
                                 {isSelected && (
                                     <span
-                                        className={twMerge(
-                                            "size-2 rounded-full",
+                                        className={cn(
+                                            "rounded-pill size-2",
                                             disabled
-                                                ? "bg-btn-primary-disabled-text"
-                                                : "bg-highlight"
+                                                ? "bg-fg-disabled"
+                                                : "bg-forest"
                                         )}
                                     />
                                 )}
                             </span>
                             <span className="flex flex-col gap-0.5">
                                 <span
-                                    className={twMerge(
-                                        "text-[13px] font-medium",
+                                    className={cn(
+                                        "text-body",
+                                        boxed && "font-medium",
                                         disabled
-                                            ? "text-text-disabled"
-                                            : "text-text-primary"
+                                            ? "text-fg-disabled"
+                                            : "text-fg"
                                     )}
                                 >
                                     {o.label}
                                 </span>
                                 {o.description && (
-                                    <span className="text-text-tertiary text-[12.5px] leading-relaxed">
+                                    <span className="text-fg-muted text-small">
                                         {o.description}
                                     </span>
                                 )}

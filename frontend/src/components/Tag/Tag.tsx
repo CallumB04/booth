@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 import type { CustomAppColor } from "../../constants/colors";
 
 interface TagProps {
@@ -28,8 +28,8 @@ const colorClasses: Record<CustomAppColor, string> = {
 const Tag = ({ className, children, color }: TagProps) => {
     return (
         <div
-            className={twMerge(
-                "flex h-6 w-max items-center gap-1.5 rounded-[5px] px-2.5 font-mono text-[10px] lowercase",
+            className={cn(
+                "rounded-control text-meta flex h-6 w-max items-center gap-1.5 px-2 font-medium lowercase",
                 colorClasses[color],
                 className
             )}

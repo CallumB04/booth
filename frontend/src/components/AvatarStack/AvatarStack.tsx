@@ -1,4 +1,4 @@
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 import type { UserProfile } from "../../api/profiles";
 import UserAvatar from "../UserAvatar/UserAvatar";
 
@@ -20,22 +20,22 @@ const AvatarStack = ({
     const overflow = profiles.length - shown.length;
 
     return (
-        <div className={twMerge("flex items-center", className)}>
+        <div className={cn("flex items-center", className)}>
             {shown.map((profile) => (
                 <UserAvatar
                     key={profile.id}
                     profile={profile}
                     size="sm"
-                    className={twMerge(
-                        "ring-background -ml-1.5 ring-2 first:ml-0",
+                    className={cn(
+                        "ring-paper -ml-1.5 ring-2 first:ml-0",
                         avatarClassName
                     )}
                 />
             ))}
             {overflow > 0 && (
                 <span
-                    className={twMerge(
-                        "bg-surface-hover text-text-secondary ring-background -ml-1.5 flex size-6.5 items-center justify-center rounded-full font-mono text-[9.5px] ring-2",
+                    className={cn(
+                        "bg-surface-hover text-fg-muted ring-paper rounded-pill text-meta -ml-1.5 flex size-6.5 items-center justify-center ring-2",
                         avatarClassName
                     )}
                 >

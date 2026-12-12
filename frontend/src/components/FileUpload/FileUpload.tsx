@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent } from "react";
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 import { PaperclipIcon, PlusIcon, XIcon } from "lucide-react";
 import InputLabel from "../Text/InputLabel";
 
@@ -45,19 +45,19 @@ const FileUpload = ({
     };
 
     return (
-        <div className={twMerge("space-y-input-label", containerClassName)}>
+        <div className={cn("space-y-input-label", containerClassName)}>
             {label && <InputLabel text={label} />}
-            <div className={twMerge("flex flex-wrap gap-3", className)}>
+            <div className={cn("flex flex-wrap gap-3", className)}>
                 {/* Uploaded files */}
                 {files.map((file, index) => (
                     <div
                         key={file.name}
-                        className="border-surface-border bg-surface-raised flex size-24 flex-col justify-between rounded-xl border p-2.5"
+                        className="border-hairline bg-surface rounded-control flex size-24 flex-col justify-between border p-2.5"
                     >
                         <span className="flex items-start justify-between gap-2">
                             <PaperclipIcon
                                 size={15}
-                                className="text-text-secondary shrink-0"
+                                className="text-fg-muted shrink-0"
                             />
                             <button
                                 type="button"
@@ -66,12 +66,13 @@ const FileUpload = ({
                                         files.filter((_, at) => at !== index)
                                     )
                                 }
-                                className="text-text-disabled hover:text-text-primary cursor-pointer transition-colors"
+                                aria-label={`remove ${file.name}`}
+                                className="text-fg-faint hover:text-fg cursor-pointer transition-colors"
                             >
                                 <XIcon size={14} />
                             </button>
                         </span>
-                        <span className="text-text-secondary truncate font-mono text-[10px] tracking-[0.04em] lowercase">
+                        <span className="text-fg-muted text-meta truncate lowercase">
                             {file.name}
                         </span>
                     </div>
@@ -82,12 +83,10 @@ const FileUpload = ({
                         type="button"
                         disabled={disabled}
                         onClick={() => pickerRef.current?.click()}
-                        className="border-input-border text-text-secondary hover:border-input-border-hover hover:bg-surface-hover hover:text-text-primary flex size-24 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed transition-colors disabled:cursor-not-allowed"
+                        className="border-control-border text-fg-muted hover:border-control-border-hover hover:bg-surface-hover hover:text-fg rounded-control flex size-24 cursor-pointer flex-col items-center justify-center gap-1.5 border border-dashed transition-colors disabled:cursor-not-allowed"
                     >
                         <PlusIcon size={16} />
-                        <span className="font-mono text-[10px] tracking-[0.04em] lowercase">
-                            add
-                        </span>
+                        <span className="text-meta lowercase">add</span>
                     </button>
                 )}
                 {/* Hidden file picker, triggered by the card above */}

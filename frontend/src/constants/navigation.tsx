@@ -1,114 +1,116 @@
 import {
-    ChartNoAxesColumnIcon,
     InboxIcon,
-    LayoutDashboardIcon,
     LibraryBigIcon,
-    ListIcon,
+    MessageSquareTextIcon,
+    PlugIcon,
+    SendIcon,
     SettingsIcon,
-    UsersIcon,
-    KanbanIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
 
 export const NAV_ICON_SIZE = 16;
+const NAV_ICON_STROKE = 1.75;
+
+// Counts the rail can show beside a link. The app layout resolves each key to
+// a number, a link without a key never shows a badge.
+export type NavCountKey = "inbox";
 
 export type NavLink = {
     label: string;
     to: string;
     icon: ReactNode;
-    // Badge in the rail. "attention" is for counts aimed at you personally,
-    // "total" for a plain tally. Static until the counts are wired up.
-    count?: number;
-    countVariant?: "attention" | "total";
+    countKey?: NavCountKey;
 };
 
-export type NavGroup = {
-    label: string; // also the breadcrumb root for every link inside it
-    links: NavLink[];
-};
-
-// Single source of truth for the sidebar, the breadcrumb and the command palette
-export const NAV_GROUPS: NavGroup[] = [
+// Single source of truth for the sidebar, the breadcrumb and the command
+// palette. One flat list, in the order the work happens: ask, review, sent,
+// then the things you set up once.
+export const NAV_LINKS: NavLink[] = [
     {
-        label: "Workspace",
-        links: [
-            {
-                label: "Dashboard",
-                to: "/dashboard",
-                icon: <LayoutDashboardIcon size={NAV_ICON_SIZE} />,
-            },
-            {
-                label: "Tickets",
-                to: "/tickets",
-                icon: <KanbanIcon size={NAV_ICON_SIZE} />,
-                count: 0,
-                countVariant: "total",
-            },
-            {
-                label: "My queue",
-                to: "/my-queue",
-                icon: <ListIcon size={NAV_ICON_SIZE} />,
-                count: 0,
-                countVariant: "attention",
-            },
-            {
-                label: "Inbox",
-                to: "/inbox",
-                icon: <InboxIcon size={NAV_ICON_SIZE} />,
-                count: 0,
-                countVariant: "attention",
-            },
-        ],
+        label: "requests",
+        to: "/requests",
+        icon: (
+            <MessageSquareTextIcon
+                size={NAV_ICON_SIZE}
+                strokeWidth={NAV_ICON_STROKE}
+            />
+        ),
     },
     {
-        label: "Intelligence",
-        links: [
-            {
-                label: "Insights",
-                to: "/insights",
-                icon: <ChartNoAxesColumnIcon size={NAV_ICON_SIZE} />,
-            },
-            {
-                label: "Knowledge",
-                to: "/knowledge",
-                icon: <LibraryBigIcon size={NAV_ICON_SIZE} />,
-            },
-        ],
+        label: "inbox",
+        to: "/inbox",
+        icon: <InboxIcon size={NAV_ICON_SIZE} strokeWidth={NAV_ICON_STROKE} />,
+        countKey: "inbox",
     },
     {
-        label: "Organisation",
-        links: [
-            {
-                label: "Teams",
-                to: "/teams",
-                icon: <UsersIcon size={NAV_ICON_SIZE} />,
-            },
-            {
-                label: "Settings",
-                to: "/settings",
-                icon: <SettingsIcon size={NAV_ICON_SIZE} />,
-            },
-        ],
+        label: "sent",
+        to: "/sent",
+        icon: <SendIcon size={NAV_ICON_SIZE} strokeWidth={NAV_ICON_STROKE} />,
+    },
+    {
+        label: "knowledge",
+        to: "/knowledge",
+        icon: (
+            <LibraryBigIcon
+                size={NAV_ICON_SIZE}
+                strokeWidth={NAV_ICON_STROKE}
+            />
+        ),
+    },
+    {
+        label: "connections",
+        to: "/connections",
+        icon: <PlugIcon size={NAV_ICON_SIZE} strokeWidth={NAV_ICON_STROKE} />,
+    },
+    {
+        label: "settings",
+        to: "/settings",
+        icon: (
+            <SettingsIcon size={NAV_ICON_SIZE} strokeWidth={NAV_ICON_STROKE} />
+        ),
     },
 ];
 
-// Pages reachable without a sidebar entry, still need a breadcrumb
-const EXTRA_CRUMBS: Record<string, [string, string]> = {
-    "/request": ["Workspace", "New request"],
-    "/design": ["Organisation", "Design library"],
+// Pages reachable without a sidebar entry still need a breadcrumb
+const EXTRA_CRUMBS: Record<string, string[]> = {
+    "/new": ["requests", "new request"],
+    "/welcome": ["create organisation"],
+    "/invite": ["invitation"],
+    "/design": ["design"],
 };
 
-// Breadcrumb pair for a path, falling back to the first link in the nav
-export const getBreadcrumb = (pathname: string): [string, string] => {
-    for (const group of NAV_GROUPS) {
-        const link = group.links.find((l) => pathname.startsWith(l.to));
-        if (link) return [group.label, link.label];
+// Is the path this route or something beneath it? "/requests/abc" is under
+// "/requests", "/requests-old" is not.
+const isUnder = (pathname: string, route: string) =>
+    pathname === route || pathname.startsWith(route + "/");
+
+export const isNavLinkActive = (link: NavLink, pathname: string) =>
+    isUnder(pathname, link.to);
+
+// The link a path belongs to, the longest matching route wins
+export const getNavLink = (pathname: string): NavLink | undefined =>
+    NAV_LINKS.filter((link) => isUnder(pathname, link.to)).sort(
+        (a, b) => b.to.length - a.to.length
+    )[0];
+
+// Trail for the topbar, root first. A page can pass its own last item (a
+// request's title, say) through the Topbar's `leaf` prop.
+export const getBreadcrumb = (pathname: string): string[] => {
+    const link = getNavLink(pathname);
+
+    if (link) {
+        const rest = pathname.slice(link.to.length).split("/").filter(Boolean);
+        if (rest.length === 0) return [link.label];
+
+        // sections of knowledge and settings are named in the URL, anything
+        // else under a link is an id and is not worth showing
+        const named = link.to === "/knowledge" || link.to === "/settings";
+        return named ? [link.label, decodeURIComponent(rest[0])] : [link.label];
     }
 
-    const extra = Object.entries(EXTRA_CRUMBS).find(([path]) =>
-        pathname.startsWith(path)
-    );
-    if (extra) return extra[1];
+    const extra = Object.entries(EXTRA_CRUMBS)
+        .filter(([route]) => isUnder(pathname, route))
+        .sort(([a], [b]) => b.length - a.length)[0];
 
-    return [NAV_GROUPS[0].label, NAV_GROUPS[0].links[0].label];
+    return extra ? extra[1] : [];
 };

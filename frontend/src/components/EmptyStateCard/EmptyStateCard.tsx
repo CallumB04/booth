@@ -1,4 +1,4 @@
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 import Card from "../Card/Card";
 import Button from "../Button/Button";
 import type { ReactNode } from "react";
@@ -17,6 +17,8 @@ interface EmptyStateCardProps {
     button?: EmptyStateCardButton;
 }
 
+// What a list shows when it has nothing in it: what belongs here and the one
+// action that would put something here
 const EmptyStateCard = ({
     className,
     icon,
@@ -27,19 +29,16 @@ const EmptyStateCard = ({
     return (
         <Card
             variant="dashed"
-            className={twMerge(
-                "w-full items-center gap-4 px-8 py-12",
-                className
-            )}
+            className={cn("w-full items-start gap-4 p-8", className)}
         >
-            <div className="text-highlight bg-highlight/10 border-highlight/18 rounded-lg border p-3.5">
+            <div className="text-forest-text bg-mint rounded-control p-2.5">
                 {icon}
             </div>
-            <div className="space-y-1.5 text-center">
-                <p className="text-text-primary text-[16px] font-normal tracking-[-0.01em] lowercase">
+            <div className="space-y-1">
+                <p className="text-fg text-lead font-medium lowercase">
                     {title}
                 </p>
-                <p className="text-text-tertiary mx-auto max-w-96 text-[13px] leading-relaxed lowercase">
+                <p className="text-fg-muted text-small max-w-[46ch] lowercase">
                     {description}
                 </p>
             </div>

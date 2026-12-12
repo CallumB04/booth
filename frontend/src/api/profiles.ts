@@ -6,7 +6,7 @@ export type UserProfile = {
     id: string;
     first_name: string;
     last_name: string;
-    avatar_url: string;
+    avatar_url: string; // "" when there is no picture, so initials show
     country: string;
     created_at: string;
 };
@@ -14,7 +14,9 @@ export type UserProfile = {
 export type UpdateUserProfileRequest = {
     first_name?: string;
     last_name?: string;
-    avatar_url?: string;
+    // a public URL in the avatars bucket under your own folder; null or ""
+    // removes the picture
+    avatar_url?: string | null;
     country?: string;
 };
 
