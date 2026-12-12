@@ -1,4 +1,4 @@
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 import AppLogo from "../../components/AppLogo/AppLogo";
 
 interface FooterProps {
@@ -11,37 +11,29 @@ const links = ["privacy", "terms", "contact"];
 const Footer = ({ className }: FooterProps) => {
     return (
         <footer
-            className={twMerge(
-                "border-t-layout-border bg-rail border-t",
+            className={cn(
+                "border-t-hairline bg-surface-sunken border-t",
                 className
             )}
         >
-            <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-12 sm:px-8 md:flex-row md:items-end md:justify-between">
+            <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-5 py-12 sm:px-8 md:flex-row md:items-end md:justify-between">
                 <div className="flex flex-col gap-3">
                     <AppLogo />
-                    <p className="text-text-secondary max-w-xs text-[13px] leading-relaxed">
+                    <p className="text-fg-muted text-small max-w-xs">
                         translating non-technical requests into technical
                         solutions, for teams of every skill level.
                     </p>
-                    <p className="text-text-disabled mt-2 font-mono text-[10.5px]">
-                        © 2026 booth
-                    </p>
+                    <p className="text-fg-faint text-meta mt-2">© 2026 booth</p>
                 </div>
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                    {links.map((link, i) => (
-                        <span key={link} className="flex items-center gap-x-5">
-                            <a
-                                href="#"
-                                className="text-text-secondary hover:text-highlight font-mono text-[11px] tracking-wider transition-colors"
-                            >
-                                {link}
-                            </a>
-                            {i < links.length - 1 && (
-                                <span className="text-text-disabled font-mono text-[11px]">
-                                    ·
-                                </span>
-                            )}
-                        </span>
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                    {links.map((link) => (
+                        <a
+                            key={link}
+                            href="#"
+                            className="text-fg-muted hover:text-fg text-small rounded-machine transition-colors duration-(--dur-instant)"
+                        >
+                            {link}
+                        </a>
                     ))}
                 </div>
             </div>

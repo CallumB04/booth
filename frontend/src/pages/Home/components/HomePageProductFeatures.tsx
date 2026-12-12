@@ -1,194 +1,194 @@
-import {
-    ArrowRightIcon,
-    GithubIcon,
-    NotebookTextIcon,
-    PlusIcon,
-    SlackIcon,
-    SparklesIcon,
-} from "lucide-react";
-import { twMerge } from "tailwind-merge";
-import Card from "../../../components/Card/Card";
-import HomePageSectionLabel from "./HomePageSectionLabel";
+import type { ReactNode } from "react";
+import { ArrowRightIcon, CheckIcon } from "lucide-react";
+import { cn } from "../../../util/cn";
+import AskCard from "../../../components/AskCard/AskCard";
+import ProviderIcon, {
+    type IconProvider,
+} from "../../../components/ProviderIcon/ProviderIcon";
+import StatusTag from "../../../components/StatusTag/StatusTag";
+import HomePageSectionIntro from "./HomePageSectionIntro";
 
 interface HomePageProductFeaturesProps {
     className?: string;
 }
 
+interface FeatureProps {
+    className?: string;
+    title: string;
+    description: string;
+    children: ReactNode; // the small artefact that shows it
+}
+
+// One of the four things booth does. Sits straight on the page under a
+// hairline, the artefact pinned to the bottom so a row's pair lines up.
+const Feature = ({ className, title, description, children }: FeatureProps) => {
+    return (
+        <article
+            className={cn(
+                "border-hairline flex flex-col border-t pt-6",
+                className
+            )}
+        >
+            <h3 className="text-h4 type-heading">{title}</h3>
+            <p className="text-fg-muted text-body mt-2 max-w-[54ch] text-pretty">
+                {description}
+            </p>
+            <div className="mt-auto pt-8">{children}</div>
+        </article>
+    );
+};
+
+interface MachineRowsProps {
+    children: ReactNode;
+}
+
+// A short stack of spec lines on ink, the machine side in miniature
+const MachineRows = ({ children }: MachineRowsProps) => {
+    return (
+        <ul className="surface-ink grid-hairline border-hairline-strong divide-hairline rounded-machine text-small divide-y border font-mono">
+            {children}
+        </ul>
+    );
+};
+
+const assignments: { type: string; owner: string; review?: boolean }[] = [
+    { type: "bug", owner: "@callum" },
+    { type: "feature", owner: "@kacper" },
+    { type: "needs review", owner: "unassigned", review: true },
+];
+
+const tools: { provider: IconProvider; name: string; use: string }[] = [
+    { provider: "github", name: "github", use: "import + export" },
+    { provider: "notion", name: "notion", use: "knowledge base" },
+    { provider: "slack", name: "slack", use: "bot for requests" },
+];
+
+const patterns = [
+    { subject: "mobile bug", owner: "@callum" },
+    { subject: "billing issue", owner: "@kacper" },
+    { subject: "api docs", owner: "@kat" },
+];
+
 const HomePageProductFeatures = ({
     className,
 }: HomePageProductFeaturesProps) => {
     return (
-        <div className={twMerge("space-y-10 px-4 py-24", className)}>
-            <HomePageSectionLabel label="product" />
-            <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-                <div className="max-w-3xl space-y-3">
-                    <h2 className="text-text-primary text-3xl font-medium tracking-tight sm:text-4xl">
-                        what booth actually does
-                    </h2>
-                    <p className="text-text-secondary text-lg">
-                        helps translate non-technical requests into
-                        straight-forward technical solutions
-                    </p>
-                </div>
-            </div>
+        <div className={className}>
+            <HomePageSectionIntro title="what booth actually does">
+                helps translate non-technical requests into straight-forward
+                technical solutions
+            </HomePageSectionIntro>
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <Card
-                    variant="muted"
+            <div className="mt-16 grid grid-cols-1 gap-x-12 gap-y-16 lg:mt-24 lg:grid-cols-12 lg:gap-y-20">
+                <Feature
+                    className="lg:col-span-7"
                     title="any way they want to ask"
                     description="a paragraph, a meeting transcript, a message to the booth bot, or a back and forth chat. all of them turn into structured tickets."
-                    className="w-full"
                 >
-                    <div className="border-layout-border bg-surface mt-4 flex flex-col gap-3 rounded-md border p-4">
-                        <div className="border-layout-border bg-background text-text-secondary border-l-2 border-l-transparent px-3 py-2 font-mono text-xs italic">
-                            "the dashboard is broken on mobile and the export is
-                            slow with big datasets"
-                        </div>
-                        <div className="text-text-tertiary flex items-center justify-center gap-1 font-mono text-[10px] tracking-widest uppercase">
-                            <ArrowRightIcon size={12} /> 2 tickets
-                        </div>
-                    </div>
-                </Card>
+                    <AskCard
+                        footer={
+                            <p className="text-forest-text text-small flex items-center gap-1.5 font-medium">
+                                <ArrowRightIcon
+                                    size={12}
+                                    strokeWidth={2}
+                                    aria-hidden="true"
+                                />
+                                2 tickets
+                            </p>
+                        }
+                    >
+                        the dashboard is broken on mobile and the export is slow
+                        with big datasets
+                    </AskCard>
+                </Feature>
 
-                <Card
-                    variant="muted"
+                <Feature
+                    className="lg:col-span-5"
                     title="the smart inbox does the assigning"
                     description="every new ticket gets categorised, prioritised, and assigned to whoever can pick it up. when booth isn't sure, it queues for approval rather than guessing."
-                    className="w-full"
                 >
-                    <div className="mt-4 flex flex-col gap-2">
-                        <div className="border-layout-border bg-surface flex items-center justify-between gap-2 rounded-md border px-3 py-2">
-                            <span className="bg-danger/15 text-danger rounded px-2 py-0.5 font-mono text-[10px] uppercase">
-                                bug
-                            </span>
-                            <span className="text-text-tertiary font-mono text-[11px]">
-                                @callum
-                            </span>
-                        </div>
-                        <div className="border-layout-border bg-surface flex items-center justify-between gap-2 rounded-md border px-3 py-2">
-                            <span className="bg-highlight/15 text-highlight rounded px-2 py-0.5 font-mono text-[10px] uppercase">
-                                feature
-                            </span>
-                            <span className="text-text-tertiary font-mono text-[11px]">
-                                @kacper
-                            </span>
-                        </div>
-                        <div className="border-highlight bg-surface flex items-center justify-between gap-2 rounded-md border px-3 py-2">
-                            <span className="border-highlight text-highlight rounded border px-2 py-0.5 font-mono text-[10px] uppercase">
-                                needs review
-                            </span>
-                            <span className="text-text-tertiary font-mono text-[11px]">
-                                unassigned
-                            </span>
-                        </div>
-                    </div>
-                </Card>
+                    <MachineRows>
+                        {assignments.map((row) => (
+                            <li
+                                key={row.owner}
+                                className="flex h-11 items-center justify-between gap-4 px-4"
+                            >
+                                {row.review ? (
+                                    <StatusTag status="needs_review" />
+                                ) : (
+                                    <span>{row.type}</span>
+                                )}
+                                <span
+                                    className={cn(
+                                        row.review && "text-fg-muted"
+                                    )}
+                                >
+                                    {row.owner}
+                                </span>
+                            </li>
+                        ))}
+                    </MachineRows>
+                </Feature>
 
-                <Card
-                    variant="muted"
+                <Feature
+                    className="lg:col-span-5"
                     title="fits the tools you already use"
                     description="supports many integrations with tools you are comfortable with. includes imports and exports, knowledge base embedding, external booth bots for requests, etc."
-                    className="w-full"
                 >
-                    <div className="mt-4 flex flex-col gap-2">
-                        <div className="border-layout-border bg-surface flex items-center justify-between gap-3 rounded-md border px-3 py-2">
-                            <span className="flex items-center gap-2">
-                                <GithubIcon
+                    <ul className="border-hairline divide-hairline text-body divide-y border-y">
+                        {tools.map((tool) => (
+                            <li
+                                key={tool.provider}
+                                className="flex h-11 items-center gap-3"
+                            >
+                                <ProviderIcon
+                                    provider={tool.provider}
                                     size={14}
-                                    className="text-highlight"
+                                    bare
                                 />
-                                <span className="text-text-secondary font-mono text-xs">
-                                    github
+                                <span className="font-medium">{tool.name}</span>
+                                <span className="text-fg-muted ml-auto">
+                                    {tool.use}
                                 </span>
-                            </span>
-                            <span className="text-text-tertiary flex items-center gap-1 font-mono text-[10px] uppercase">
-                                import + export
-                            </span>
-                        </div>
-                        <div className="border-layout-border bg-surface flex items-center justify-between gap-3 rounded-md border px-3 py-2">
-                            <span className="flex items-center gap-2">
-                                <NotebookTextIcon
-                                    size={14}
-                                    className="text-highlight"
-                                />
-                                <span className="text-text-secondary font-mono text-xs">
-                                    notion
-                                </span>
-                            </span>
-                            <span className="text-text-tertiary font-mono text-[10px] uppercase">
-                                knowledge base
-                            </span>
-                        </div>
-                        <div className="border-layout-border bg-surface flex items-center justify-between gap-3 rounded-md border px-3 py-2">
-                            <span className="flex items-center gap-2">
-                                <SlackIcon
-                                    size={14}
-                                    className="text-highlight"
-                                />
-                                <span className="text-text-secondary font-mono text-xs">
-                                    slack
-                                </span>
-                            </span>
-                            <span className="text-text-tertiary font-mono text-[10px] uppercase">
-                                bot for requests
-                            </span>
-                        </div>
-                        <div className="border-layout-border/50 flex items-center justify-center gap-1.5 rounded-md border border-dashed py-2">
-                            <PlusIcon
-                                size={11}
-                                className="text-text-tertiary"
-                            />
-                            <span className="text-text-tertiary font-mono text-[10px] tracking-widest uppercase">
-                                and more
-                            </span>
-                        </div>
-                    </div>
-                </Card>
-                <Card
-                    variant="muted"
+                            </li>
+                        ))}
+                        <li className="text-fg-muted flex h-11 items-center pl-6.5">
+                            and more
+                        </li>
+                    </ul>
+                </Feature>
+
+                <Feature
+                    className="lg:col-span-7"
                     title="gets smarter the more you use it"
-                    description="booth understands your team's patterns, who handles what, how you write tickets, what priority means to you. assignments and suggestions perfect over time as booth learns."
-                    className="w-full"
+                    description="booth understands your team's patterns, who handles what, how you write tickets, what priority means to you. assignments and suggestions improve over time as booth learns."
                 >
-                    <div className="mt-4 flex flex-col gap-2">
-                        <div className="border-layout-border bg-surface flex items-center justify-between gap-3 rounded-md border px-3 py-2">
-                            <span className="text-text-secondary font-mono text-[11px]">
-                                mobile bug → @callum
-                            </span>
-                            <span className="text-text-tertiary flex items-center gap-1 font-mono text-[10px]">
-                                <SparklesIcon
-                                    size={10}
-                                    className="text-highlight"
-                                />{" "}
-                                assigned
-                            </span>
-                        </div>
-                        <div className="border-layout-border bg-surface flex items-center justify-between gap-3 rounded-md border px-3 py-2">
-                            <span className="text-text-secondary font-mono text-[11px]">
-                                billing issue → @kacper
-                            </span>
-                            <span className="text-text-tertiary flex items-center gap-1 font-mono text-[10px]">
-                                <SparklesIcon
-                                    size={10}
-                                    className="text-highlight"
-                                />{" "}
-                                assigned
-                            </span>
-                        </div>
-                        <div className="border-layout-border bg-surface flex items-center justify-between gap-3 rounded-md border px-3 py-2">
-                            <span className="text-text-secondary font-mono text-[11px]">
-                                api docs → @kat
-                            </span>
-                            <span className="text-text-tertiary flex items-center gap-1 font-mono text-[10px]">
-                                <SparklesIcon
-                                    size={10}
-                                    className="text-highlight"
-                                />{" "}
-                                assigned
-                            </span>
-                        </div>
-                    </div>
-                </Card>
+                    <MachineRows>
+                        {patterns.map((row) => (
+                            <li
+                                key={row.subject}
+                                className="flex h-11 items-center gap-3 px-4"
+                            >
+                                <span>{row.subject}</span>
+                                <ArrowRightIcon
+                                    size={12}
+                                    strokeWidth={2}
+                                    aria-hidden="true"
+                                    className="text-fg-faint shrink-0"
+                                />
+                                <span>{row.owner}</span>
+                                <span className="text-forest-text ml-auto flex items-center gap-1.5">
+                                    <CheckIcon
+                                        size={12}
+                                        strokeWidth={2.25}
+                                        aria-hidden="true"
+                                    />
+                                    assigned
+                                </span>
+                            </li>
+                        ))}
+                    </MachineRows>
+                </Feature>
             </div>
         </div>
     );

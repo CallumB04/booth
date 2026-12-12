@@ -1,4 +1,4 @@
-import { twMerge } from "tailwind-merge";
+import { cn } from "../../util/cn";
 import { Link } from "react-router-dom";
 import Button from "../../components/Button/Button";
 import LinkButton from "../../components/Button/LinkButton";
@@ -15,7 +15,6 @@ const links = [
     { label: "product", href: "#product" },
     { label: "ai", href: "#ai" },
     { label: "integrations", href: "#integrations" },
-    { label: "pricing", href: "#pricing" },
 ];
 
 // Public navbar, only mounted by the marketing layout
@@ -25,24 +24,29 @@ const Navbar = ({ className }: NavbarProps) => {
 
     return (
         <nav
-            className={twMerge(
-                "border-b-layout-border bg-background/72 h-topbar-height fixed top-0 left-0 z-99 flex w-screen items-center border-b px-4 backdrop-blur-xl sm:px-8",
+            className={cn(
+                "border-b-hairline bg-paper/85 h-topbar fixed top-0 left-0 z-(--z-popout) flex w-full items-center border-b px-5 backdrop-blur sm:px-8",
                 className
             )}
         >
-            <span className="mx-auto flex w-full max-w-5xl items-center justify-between gap-8">
+            <span className="mx-auto flex w-full max-w-6xl items-center justify-between gap-8">
                 {/* Logo / Brand text */}
-                <Link to="/" onClick={() => window.scrollTo({ top: 0 })}>
+                <Link
+                    to="/"
+                    aria-label="booth, home"
+                    className="rounded-control"
+                    onClick={() => window.scrollTo({ top: 0 })}
+                >
                     <AppLogo />
                 </Link>
 
                 {/* Middle nav links */}
-                <div className="hidden flex-1 justify-center gap-7 lg:flex">
+                <div className="hidden flex-1 gap-7 md:flex">
                     {links.map((item) => (
                         <a
                             key={item.href}
                             href={item.href}
-                            className="text-text-secondary hover:text-highlight font-mono text-[11px] tracking-wider uppercase transition-colors"
+                            className="text-fg-muted hover:text-fg text-small rounded-machine transition-colors duration-(--dur-instant)"
                         >
                             {item.label}
                         </a>
@@ -53,14 +57,15 @@ const Navbar = ({ className }: NavbarProps) => {
                 {sessionLoading ? (
                     <></>
                 ) : user ? (
-                    <LinkButton to="/dashboard" variant="primary">
-                        Go to booth
+                    <LinkButton to="/requests" variant="primary" size="sm">
+                        open booth
                     </LinkButton>
                 ) : (
                     <span className="flex gap-2">
                         <Button
-                            variant="secondary"
+                            variant="ghost"
                             size="sm"
+                            className="hidden md:flex"
                             onClick={() =>
                                 pushPopup(
                                     <SignupLoginPopup
@@ -70,7 +75,7 @@ const Navbar = ({ className }: NavbarProps) => {
                                 )
                             }
                         >
-                            Log in
+                            log in
                         </Button>
                         <Button
                             variant="primary"
@@ -84,7 +89,7 @@ const Navbar = ({ className }: NavbarProps) => {
                                 )
                             }
                         >
-                            Sign up
+                            sign up
                         </Button>
                     </span>
                 )}
