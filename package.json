@@ -1,0 +1,17 @@
+{
+  "name": "booth",
+  "private": true,
+  "scripts": {
+    "setup": "npm run keys && npm run db:start && npm run env",
+    "keys": "./scripts/gen-local-key.sh",
+    "env": "./scripts/write-local-env.sh",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:push-remote": "supabase db push --remote",
+    "test:backend": "cd backend && TEST_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:58322/postgres go test ./... -race -count=1"
+  },
+  "devDependencies": {
+    "supabase": "^3.4.0"
+  }
+}
